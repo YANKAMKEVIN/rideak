@@ -31,6 +31,8 @@ data class RideakTypography(
     val metric: TextStyle,
     /** Label of a primary action: large + bold, so white-on-red reaches the 3:1 large-text ratio. */
     val action: TextStyle,
+    /** Stat and panel labels: Inter 800, small, spaced, written in capitals (Inter has no true small caps). */
+    val caps: TextStyle,
 )
 
 @Composable
@@ -81,6 +83,13 @@ internal fun rideakTypography(): RideakTypography {
             fontSize = 20.sp,
             lineHeight = 24.sp,
             letterSpacing = 0.02.em,
+        ),
+        caps = TextStyle(
+            fontFamily = inter,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 12.sp,
+            lineHeight = 14.sp,
+            letterSpacing = 0.08.em,
         ),
     )
 }

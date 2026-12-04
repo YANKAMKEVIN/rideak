@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.rideak.data.recorder.RecorderState
 import com.rideak.data.recorder.RideRecorder
+import com.rideak.shared.designsystem.NightSheet
 import com.rideak.shared.designsystem.RideakTheme
 import com.rideak.shared.designsystem.components.RideakBottomBar
 import com.rideak.shared.feature.home.HomeScreen
@@ -76,7 +77,7 @@ private fun MainNavigation(startRide: Boolean, onRideStarted: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = RideakTheme.colors.night,
+        containerColor = RideakTheme.colors.background,
         // Screens handle the status bar themselves: Home draws its hero under it.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -131,14 +132,17 @@ private fun MainNavigation(startRide: Boolean, onRideStarted: () -> Unit) {
                 enterTransition = { slideInVertically(tween(350)) { it } },
                 popExitTransition = { slideOutVertically(tween(300)) { it } },
             ) {
-                RideScreen(
-                    onFinished = { rideId ->
-                        navController.navigate(RideSummaryRoute(rideId.value, fresh = true)) {
-                            popUpTo<RideRoute> { inclusive = true }
-                        }
-                    },
-                    onMinimize = { navController.popBackStack() },
-                )
+                // Ride mode stays on the night sheet: big values at a glance, no glare at dusk.
+                NightSheet {
+                    RideScreen(
+                        onFinished = { rideId ->
+                            navController.navigate(RideSummaryRoute(rideId.value, fresh = true)) {
+                                popUpTo<RideRoute> { inclusive = true }
+                            }
+                        },
+                        onMinimize = { navController.popBackStack() },
+                    )
+                }
             }
             composable<RideSummaryRoute> { entry ->
                 val route = entry.toRoute<RideSummaryRoute>()

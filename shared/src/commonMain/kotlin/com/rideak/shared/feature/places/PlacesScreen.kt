@@ -1,5 +1,7 @@
 package com.rideak.shared.feature.places
 
+import com.rideak.shared.designsystem.manga.Tag
+import com.rideak.shared.designsystem.manga.PageTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +52,7 @@ fun PlacesScreen(onOpenPlace: (Place) -> Unit = {}) {
         state.sectionIndex(categories)?.let { listState.animateScrollToItem(it) }
         focus.consume()
     }
-    Box(Modifier.fillMaxSize().background(RideakTheme.colors.night).windowInsetsPadding(WindowInsets.statusBars)) {
+    Box(Modifier.fillMaxSize().background(RideakTheme.colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
         if (state.loading) CircularProgressIndicator(Modifier.align(Alignment.Center)) else PlacesContent(state, listState, onOpenPlace)
     }
 }
@@ -74,13 +76,7 @@ fun PlacesContent(state: PlacesUiState, listState: LazyListState = rememberLazyL
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            Text(
-                "Lieux",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageTitle("Lieux")
             Text(
                 when {
                     state.total == 0 -> "Aucun lieu connu ici pour l'instant."
@@ -98,7 +94,7 @@ fun PlacesContent(state: PlacesUiState, listState: LazyListState = rememberLazyL
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(section.category.plural, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))
-                    Text("${section.discovered.size} / ${section.total}", style = MaterialTheme.typography.labelLarge, color = section.category.tint)
+                    Tag("${section.discovered.size} / ${section.total}", fill = section.category.tint)
                 }
             }
             items(section.discovered, key = { it.id.value }) { place ->

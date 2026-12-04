@@ -9,10 +9,11 @@ import com.rideak.shared.navigation.RideakApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The UI is dark-only: keep light system-bar icons whatever the system theme.
+        // Menus are drawn on Manga White paper: dark system-bar icons whatever the system theme.
+        // Ride mode switches them to light while it is shown (SystemBarsFor).
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
         setContent { RideakApp() }
