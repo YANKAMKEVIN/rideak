@@ -82,7 +82,9 @@ que si tout est vert (`main` protégée).
 - Zones privées ✅ (suggestions, centre décalé, mode partage)
 - Progression ✅ (XP, niveaux, 6 badges, compteurs par catégorie)
 - Préparation de la publication : carte hors ligne ✅, politique de confidentialité ✅, crédits / ODbL ✅, iOS 17 minimum ✅
-- Ensuite : compléter éditeur et contact, publier les packs ODbL, filtres de carte par catégorie, onboarding
+- Filtres de carte par catégorie ✅, onboarding ✅, éditeur et contact ✅, pack Cergy publié (ODbL) ✅
+- Qualité : detekt, couverture, tests de migration, parcours complets automatisés, exploration mémorisée ✅
+- Ensuite : validation sur iPhone (arrière-plan iOS 17, hors ligne), seuils du moteur sur de vraies sorties
 
 ## Technical Decisions
 

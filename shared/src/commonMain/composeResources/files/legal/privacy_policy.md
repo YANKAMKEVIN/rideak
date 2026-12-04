@@ -1,8 +1,8 @@
 # Politique de confidentialité
 
-Dernière mise à jour : 14 octobre 2026.
+Dernière mise à jour : 4 décembre 2026.
 
-Éditeur : [à compléter : nom de l'éditeur]. Contact : [à compléter : adresse e-mail].
+Éditeur : Kevin Hermann. Contact : [ykevinhermann@gmail.com](mailto:ykevinhermann@gmail.com).
 
 ## En bref
 

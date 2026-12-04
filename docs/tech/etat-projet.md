@@ -1,6 +1,6 @@
 # État du projet RIDEAK
 
-Mis à jour le 22 novembre 2026. Point d'entrée pour reprendre le travail dans une session neuve.
+Mis à jour le 4 décembre 2026. Point d'entrée pour reprendre le travail dans une session neuve.
 
 ## Où on en est
 
@@ -25,15 +25,23 @@ Branche `main`, à jour avec `origin`, CI verte. Tout ce qui suit est fusionné.
 
 ## En attente de Kevin (bloquant pour une publication)
 
-1. **Éditeur et contact** : remplacer « [à compléter] » dans
-   `shared/src/commonMain/composeResources/files/legal/privacy_policy.md` et `credits.md`
-   (affiché tel quel dans l'app tant que ce n'est pas fait).
-2. **Pack Cergy public** : le dépôt est privé ; publier `cergy.region` à une adresse publique
-   (licence ODbL) et mettre le lien dans `credits.md`.
-3. **Tests sur iPhone** : carte hors ligne en mode avion ; app sous iOS 17 (avertissement de liaison
-   restant sur `libicu.icudtl_dat.o`, données seules, risque faible).
-4. **PR n° 1** (`claude/stoic-hofstadter-5e01cb`, filtres de carte) : remplacée par ce qui est sur `main` ;
-   ses trois apports utiles ont été repris sur `claude/suite`. Elle peut être fermée sans fusion.
+1. **Tests sur iPhone** : carte hors ligne en mode avion ; app sous iOS 17 (avertissement de liaison
+   restant sur `libicu.icudtl_dat.o`, données seules, risque faible) ; localisation en arrière-plan
+   pendant une vraie sortie écran verrouillé (`CLBackgroundActivitySession`, vérifiée à la compilation seulement).
+
+Réglé le 4 décembre : éditeur « Kevin Hermann » et contact dans la politique de confidentialité et les crédits ;
+le dépôt étant public, le pack Cergy (ODbL) est publié à son adresse GitHub, liée dans `credits.md`.
+
+## Qualité (barre Kanto)
+
+- CI à chaque PR : detekt (`config/detekt`, dette figée dans `baseline.xml`), build et lint Android,
+  tests JVM avec seuil de couverture Kover (85 % des lignes, domaines + données), tests iOS domaine + UI Compose.
+- Sauvegarde : `DatabaseMigrationTest` ouvre une base laissée par la version 1 de l'app avec le code actuel ;
+  toute nouvelle version de la base doit avoir son schéma exporté (test de garde).
+- Parcours automatisés : `FirstRideJourneyTest` (première sortie de bout en bout sous l'UI : enregistrement,
+  pause, ❤️, process tué, reprise, fin, carte, Cergy, badge) et `AppJourneyUiTest` (tous les onglets sauf la carte).
+- Performance : l'exploration de chaque sortie terminée est calculée une fois et mémorisée (`ExploredRides`),
+  la découverte en direct ne traite que les nouveaux points (`LiveDiscovery`).
 
 ## Non vérifié en vrai (seulement par tests)
 
@@ -53,19 +61,12 @@ Branche `main`, à jour avec `origin`, CI verte. Tout ce qui suit est fusionné.
 
 ## Prochaines tâches possibles
 
-- `CLBackgroundActivitySession` (iOS 17) pour fiabiliser la localisation en arrière-plan : à faire sur Mac.
-  Dans `IosLocationSource`, créer la session juste avant `startUpdatingLocation()` et appeler `invalidate()`
-  dans `awaitClose`. Non fait depuis Linux : le nom Kotlin/Native de la fabrique
-  (`CLBackgroundActivitySession()` ou `backgroundActivitySession()`) ne peut pas être vérifié sans compiler.
-
-- Coûts de calcul à mesurer sur de vraies données avant d'optimiser (décision à prendre) : l'exploration
-  est recalculée depuis tous les points à chaque changement des sorties (accueil, carte, lieux, profil,
-  « Mes sorties »), et la découverte en direct rejoue toute la trace de la sortie toutes les 3 s.
-  La copie de la trace en direct à chaque seconde, elle, est supprimée (`GrowingTrack`).
+- Mesurer sur de vraies sorties les seuils du moteur et le coût restant : la carte relit encore tous les points
+  pour dessiner les traces (lecture seule, sans recalcul d'exploration).
 
 ## Repères techniques
 
 - Build et tests : voir `README.md` (JDK = JBR d'Android Studio).
-- Suite complète : `./gradlew :core:exploration:jvmTest :core:ride:jvmTest :core:data:jvmTest :tools:regionpack:jvmTest :shared:iosSimulatorArm64Test :androidApp:assembleDebug :androidApp:lintDebug`
+- Suite complète : `./gradlew detekt :core:exploration:jvmTest :core:ride:jvmTest :core:data:jvmTest :tools:regionpack:jvmTest koverVerify :shared:iosSimulatorArm64Test :androidApp:assembleDebug :androidApp:lintDebug`
 - Régénérer un pack région : `docs/osm-data-strategy.md` (requêtes Overpass + `:tools:regionpack:run`).
 - Machine de dev chargée en mémoire : compilations lentes si deux simulateurs iOS tournent avec Android Studio.

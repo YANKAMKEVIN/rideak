@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import platform.CoreLocation.CLActivityTypeFitness
+import platform.CoreLocation.CLBackgroundActivitySession
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -21,11 +22,15 @@ import platform.darwin.NSObject
 
 /**
  * CoreLocation, best accuracy, fitness activity. Keeps updating in background thanks to the
- * `location` background mode declared in Info.plist (blue indicator shown to the user).
+ * `location` background mode declared in Info.plist (blue indicator shown to the user), and to a
+ * [CLBackgroundActivitySession] held for the whole ride: since iOS 17 it is what tells the system
+ * the app is doing location work the rider started, so updates are not suspended in the background.
  */
 class IosLocationSource : LocationSource {
     override fun locations(): Flow<TrackPoint> = callbackFlow {
         val delegate = LocationDelegate { locations -> locations.forEach { trySend(it.toTrackPoint()) } }
+        // Created right before the updates start, invalidated when they stop (iOS 17 minimum).
+        val backgroundSession = CLBackgroundActivitySession()
         val manager = CLLocationManager().apply {
             this.delegate = delegate
             desiredAccuracy = kCLLocationAccuracyBest
@@ -38,6 +43,7 @@ class IosLocationSource : LocationSource {
         }
         awaitClose {
             manager.stopUpdatingLocation()
+            backgroundSession.invalidate()
             manager.delegate = null
             delegate.hashCode() // keeps the (weakly referenced) delegate alive until closed
         }
