@@ -43,6 +43,10 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        jvmTest.dependencies {
+            // Reads the exported Room schemas (core/data/schemas) in the migration tests.
+            implementation(libs.kotlinx.serialization.json)
+        }
     }
 }
 

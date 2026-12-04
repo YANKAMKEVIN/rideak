@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideak.data.RideRepository
 import com.rideak.exploration.Badge
-import com.rideak.exploration.ExplorationEngine
+import com.rideak.exploration.ExplorationHistory
 import com.rideak.exploration.GeoPoint
 import com.rideak.exploration.anchor
 import com.rideak.exploration.distanceTo
 import com.rideak.exploration.Place
-import com.rideak.exploration.PlaceDiscoverer
 import com.rideak.exploration.Progression
+import com.rideak.exploration.RideExploration
 import com.rideak.exploration.RideId
 import com.rideak.exploration.TrackPoint
 import com.rideak.ride.ProfilePoint
@@ -19,6 +19,8 @@ import com.rideak.ride.RideMetricsCalculator
 import com.rideak.ride.RideSummary
 import com.rideak.ride.Spot
 import com.rideak.ride.elevationProfile
+import com.rideak.shared.exploration.ExploredRides
+import com.rideak.shared.exploration.history
 import com.rideak.shared.feature.progress.playerStats
 import com.rideak.shared.feature.territory.RegionSource
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +57,12 @@ internal fun nearestPlace(point: GeoPoint, places: List<Place>, maxMeters: Doubl
         .minByOrNull { (_, meters) -> meters }
         ?.first
 
-class RideSummaryViewModel(rideId: String, repository: RideRepository, regions: RegionSource) : ViewModel() {
+class RideSummaryViewModel(
+    rideId: String,
+    repository: RideRepository,
+    regions: RegionSource,
+    explored: ExploredRides,
+) : ViewModel() {
     private val _state = MutableStateFlow(RideSummaryUiState())
     val state: StateFlow<RideSummaryUiState> = _state
 
@@ -65,15 +72,18 @@ class RideSummaryViewModel(rideId: String, repository: RideRepository, regions: 
             val ride = repository.ride(id)
             val track = repository.track(id)
             val spots = repository.spots(id)
-            val before = ride?.let { repository.finishedSegmentsBefore(it.startedAtEpochMillis) }.orEmpty()
             val packs = regions.packs()
             val places = packs.flatMap { it.places }
             val earlierRides = ride?.let { r -> repository.observeFinishedRides().first().filter { it.startedAtEpochMillis < r.startedAtEpochMillis } }.orEmpty()
+            val before = explored.of(earlierRides)
             _state.value = withContext(Dispatchers.Default) {
-                val engine = ExplorationEngine.standard()
                 val regionList = packs.map { it.region }
-                val statsBefore = playerStats(earlierRides, before, regionList, places, engine)
-                val statsAfter = playerStats(earlierRides + listOfNotNull(ride), before + track, regionList, places, engine)
+                val history = before.history()
+                // This ride itself is replayed here, not remembered: the summary may show a ride that just ended.
+                val own = RideExploration.of(track, places)
+                val after = ExplorationHistory(history.rides + own)
+                val statsBefore = playerStats(earlierRides, history, regionList, places)
+                val statsAfter = playerStats(earlierRides + listOfNotNull(ride), after, regionList, places)
                 RideSummaryUiState(
                     loading = false,
                     ride = ride,
@@ -81,10 +91,9 @@ class RideSummaryViewModel(rideId: String, repository: RideRepository, regions: 
                     segments = track,
                     spots = spots,
                     profile = elevationProfile(track),
-                    cellsTraversed = engine.cellsForSegments(track).size,
-                    cellsRevealed = engine.revealedBy(track, before).size,
-                    newPlaces = PlaceDiscoverer().newlyDiscovered(places, engine.pathsFor(track), engine.pathsFor(before))
-                        .let { ids -> places.filter { it.id in ids } },
+                    cellsTraversed = own.cells.size,
+                    cellsRevealed = own.cells.count { it !in history.cells },
+                    newPlaces = places.filter { it.id in own.discovered && it.id !in history.discovered },
                     xpGained = Progression.xp(statsAfter) - Progression.xp(statsBefore),
                     newBadges = Badge.newlyUnlocked(statsBefore, statsAfter),
                     spotPlaces = spots.map { nearestPlace(it.position, places) },

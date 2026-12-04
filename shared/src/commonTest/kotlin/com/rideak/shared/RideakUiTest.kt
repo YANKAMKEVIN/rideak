@@ -35,6 +35,7 @@ import com.rideak.exploration.PrivacyZone
 import kotlin.test.assertEquals
 import com.rideak.shared.feature.rides.RidesScreen
 import com.rideak.shared.feature.rides.RidesViewModel
+import com.rideak.shared.exploration.ExploredRides
 import com.rideak.shared.feature.places.PlacesViewModel
 import com.rideak.shared.feature.legal.LegalDocument
 import com.rideak.shared.feature.legal.parseMarkdown
@@ -145,8 +146,10 @@ class RideakUiTest {
     @Test
     fun emptyRidesListOffersToStartTheFirstRide() = runComposeUiTest {
         var started = false
+        val repository = FakeRideRepository()
+        val viewModel = RidesViewModel(repository, ExploredRides(repository, RegionSource { emptyList() }))
         setContent {
-            RideakTheme { RidesScreen(onOpenRide = {}, onStartRide = { started = true }, viewModel = RidesViewModel(FakeRideRepository())) }
+            RideakTheme { RidesScreen(onOpenRide = {}, onStartRide = { started = true }, viewModel = viewModel) }
         }
 
         onNodeWithText("Aucune sortie pour l'instant").assertIsDisplayed()

@@ -63,8 +63,14 @@ ou `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimula
 ./gradlew :androidApp:lintDebug            # lint
 ```
 
-CI (GitHub Actions, `.github/workflows/ci.yml`) : build Android + lint + tests du domaine à chaque push et PR ;
-tests iOS (domaine + UI Compose) sur macOS, sur `main` et à la demande seulement (minutes macOS coûteuses).
+```bash
+./gradlew detekt                           # analyse statique (config/detekt), bloque sur tout nouveau problème
+./gradlew koverVerify koverLog             # couverture des domaines + données (seuil : 85 % des lignes)
+```
+
+CI (GitHub Actions, `.github/workflows/ci.yml`) à chaque push et PR : detekt, build Android, lint,
+tests JVM avec seuil de couverture, et tests iOS (domaine + UI Compose) sur macOS. Une PR ne se fusionne
+que si tout est vert (`main` protégée).
 
 ## Roadmap
 
@@ -76,7 +82,9 @@ tests iOS (domaine + UI Compose) sur macOS, sur `main` et à la demande seulemen
 - Zones privées ✅ (suggestions, centre décalé, mode partage)
 - Progression ✅ (XP, niveaux, 6 badges, compteurs par catégorie)
 - Préparation de la publication : carte hors ligne ✅, politique de confidentialité ✅, crédits / ODbL ✅, iOS 17 minimum ✅
-- Ensuite : compléter éditeur et contact, publier les packs ODbL, filtres de carte par catégorie, onboarding
+- Filtres de carte par catégorie ✅, onboarding ✅, éditeur et contact ✅, pack Cergy publié (ODbL) ✅
+- Qualité : detekt, couverture, tests de migration, parcours complets automatisés, exploration mémorisée ✅
+- Ensuite : validation sur iPhone (arrière-plan iOS 17, hors ligne), seuils du moteur sur de vraies sorties
 
 ## Technical Decisions
 

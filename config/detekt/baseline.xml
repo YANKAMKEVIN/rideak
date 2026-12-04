@@ -1,0 +1,103 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Places.kt:fun placesOf: List&lt;Place&gt;</ID>
+    <ID>CyclomaticComplexMethod:RideMetrics.kt:RideMetricsCalculator$fun add: RideMetricsState</ID>
+    <ID>CyclomaticComplexMethod:RideScreen.kt:@Composable fun RideScreen</ID>
+    <ID>EmptyElseBlock:GeoJson.kt:GeoJson$if (i &gt; 0) append(',')</ID>
+    <ID>EmptyElseBlock:GeoJson.kt:GeoJson$if (j &gt; 0) append(',')</ID>
+    <ID>ForEachOnRange:GeoJson.kt:GeoJson$0..48</ID>
+    <ID>FunctionNaming:MainViewController.kt:fun MainViewController</ID>
+    <ID>LongMethod:RideScreen.kt:@Composable fun RideScreen</ID>
+    <ID>LongMethod:RideScreen.kt:@Composable private fun ActiveRide</ID>
+    <ID>LongMethod:RideSummaryScreen.kt:@Composable private fun Summary</ID>
+    <ID>LongMethod:RideakApp.kt:@Composable private fun MainNavigation</ID>
+    <ID>LongMethod:WorldMapScreen.kt:@OptIn(ExperimentalResourceApi::class) @Composable private fun ExplorationMap</ID>
+    <ID>MagicNumber:Cells.kt:SlippyTileGrid$180</ID>
+    <ID>MagicNumber:Cells.kt:SlippyTileGrid$22</ID>
+    <ID>MagicNumber:Cells.kt:SlippyTileGrid$3</ID>
+    <ID>MagicNumber:Format.kt:10</ID>
+    <ID>MagicNumber:Format.kt:100</ID>
+    <ID>MagicNumber:Format.kt:1000</ID>
+    <ID>MagicNumber:Format.kt:1_000.0</ID>
+    <ID>MagicNumber:Format.kt:1_000_000</ID>
+    <ID>MagicNumber:Format.kt:3.6</ID>
+    <ID>MagicNumber:Format.kt:60</ID>
+    <ID>MagicNumber:GeoJson.kt:GeoJson$48</ID>
+    <ID>MagicNumber:GeoPoint.kt:180.0</ID>
+    <ID>MagicNumber:GeoPoint.kt:GeoPoint$180.0</ID>
+    <ID>MagicNumber:GeoPoint.kt:GeoPoint$90.0</ID>
+    <ID>MagicNumber:Main.kt:3</ID>
+    <ID>MagicNumber:MapViewModel.kt:MapViewModel$0.000045</ID>
+    <ID>MagicNumber:MapViewModel.kt:MapViewModel$0.000068</ID>
+    <ID>MagicNumber:MapViewModel.kt:MapViewModel$0.12</ID>
+    <ID>MagicNumber:MapViewModel.kt:MapViewModel$1_000L</ID>
+    <ID>MagicNumber:MapViewModel.kt:MapViewModel$45_000</ID>
+    <ID>MagicNumber:MapViewModel.kt:WorldMapUiState$12.5</ID>
+    <ID>MagicNumber:MapViewModel.kt:WorldMapUiState$2.0761</ID>
+    <ID>MagicNumber:MapViewModel.kt:WorldMapUiState$49.0364</ID>
+    <ID>MagicNumber:Places.kt:PlaceGeometry.Polygon$3</ID>
+    <ID>MagicNumber:PrivacyZone.kt:111_195.0</ID>
+    <ID>MagicNumber:PrivacyZone.kt:180</ID>
+    <ID>MagicNumber:Progression.kt:Badge$1000</ID>
+    <ID>MagicNumber:Progression.kt:Badge.EXPLORER$100</ID>
+    <ID>MagicNumber:Progression.kt:Badge.FIVE_CITIES$5</ID>
+    <ID>MagicNumber:Progression.kt:Badge.HUNDRED_KM$100</ID>
+    <ID>MagicNumber:Progression.kt:Badge.TEN_KM$10</ID>
+    <ID>MagicNumber:Progression.kt:Progression$100</ID>
+    <ID>MagicNumber:Progression.kt:Progression$1000</ID>
+    <ID>MagicNumber:RegionPack.kt:RegionPackCodec$1e6</ID>
+    <ID>MagicNumber:RegionPack.kt:RegionPackCodec$20</ID>
+    <ID>MagicNumber:RegionPack.kt:RegionPackCodec$4</ID>
+    <ID>MagicNumber:RideHaptics.kt:RideHaptics$60</ID>
+    <ID>MagicNumber:RidesViewModel.kt:60</ID>
+    <ID>MagicNumber:SimulatedLocationSource.kt:SimulatedLocationSource$1000.0</ID>
+    <ID>MagicNumber:SimulatedLocationSource.kt:SimulatedLocationSource$111_195.0</ID>
+    <ID>MagicNumber:SimulatedLocationSource.kt:SimulatedLocationSource$180</ID>
+    <ID>MatchingDeclarationName:Color.kt:RideakColors</ID>
+    <ID>MatchingDeclarationName:ElevationProfile.kt:ProfilePoint</ID>
+    <ID>MatchingDeclarationName:RideakBottomBar.kt:BottomBarItem</ID>
+    <ID>MatchingDeclarationName:Type.kt:RideakTypography</ID>
+    <ID>MaxLineLength:ElevationChart.kt:Text("${formatKilometers(totalDistance)} km", style = label, color = colors.textSecondary, modifier = Modifier.weight(1f), textAlign = TextAlign.End)</ID>
+    <ID>MaxLineLength:LegalScreen.kt:Text(block.text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })</ID>
+    <ID>MaxLineLength:MapViewModelTest.kt:MapViewModelTest$val vm = MapViewModel(rides, DeveloperSettings(), { listOf(RegionPackCodec.Pack(region, "OSM", listOf(park, river, forest))) }, FakePrivacyZoneRepository())</ID>
+    <ID>MaxLineLength:NewPlaces.kt:Text(name ?: "???", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = if (discovered) colors.textPrimary else colors.textSecondary, maxLines = 2)</ID>
+    <ID>MaxLineLength:OfflineMapSection.kt:"Télécharge le fond de carte de $name (environ 45 Mo, de préférence en Wi-Fi) pour rouler sans réseau. Tes sorties s'enregistrent toujours, même sans carte."</ID>
+    <ID>MaxLineLength:OfflineMapSection.kt:LinearProgressIndicator(progress = { map.fraction }, modifier = Modifier.fillMaxWidth(), color = c.exploration, trackColor = c.surfaceRaised)</ID>
+    <ID>MaxLineLength:OfflineMapSection.kt:Text("Carte hors ligne", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })</ID>
+    <ID>MaxLineLength:PlacesScreen.kt:Text(section.category.plural, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.textPrimary, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:PrivacySection.kt:Text("Zones privées", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })</ID>
+    <ID>MaxLineLength:ProfileScreen.kt:SwitchRow("Carte : 1 000 zones de test", "Ajoute une exploration synthétique pour mesurer le rendu de la carte.", stress, viewModel::setMapStressTest)</ID>
+    <ID>MaxLineLength:ProfileScreen.kt:Text("Pendant la sortie", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })</ID>
+    <ID>MaxLineLength:ProfileScreen.kt:Text("Profil", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })</ID>
+    <ID>MaxLineLength:ProgressViews.kt:Text("Mes badges", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })</ID>
+    <ID>MaxLineLength:ProgressViews.kt:Text(badge.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (unlocked) c.textPrimary else c.textSecondary, textAlign = TextAlign.Center, maxLines = 1)</ID>
+    <ID>MaxLineLength:ProgressViews.kt:contentDescription = if (unlocked) "Badge ${badge.title}, débloqué" else "Badge ${badge.title}, verrouillé, ${badge.description}, $progress sur ${badge.goal}"</ID>
+    <ID>MaxLineLength:RegionPackToolTest.kt:RegionPackToolTest$assertEquals(PlaceGeometry.MultiLineString(listOf(PlaceGeometry.LineString(listOf(GeoPoint(49.05, 2.05), GeoPoint(49.06, 2.06), GeoPoint(49.07, 2.07))))), oise.geometry)</ID>
+    <ID>MaxLineLength:RideScreen.kt:MetricLine(RideakIcons.Mountain, colors.exploration, "${state.metrics.elevationGainMeters.toInt()}", "m", "Dénivelé positif : ${state.metrics.elevationGainMeters.toInt()} mètres")</ID>
+    <ID>MaxLineLength:RideScreen.kt:MetricLine(RideakIcons.Stopwatch, colors.mangaWhite, formatKilometers(state.metrics.distanceMeters), "km", "Distance : ${formatKilometers(state.metrics.distanceMeters)} kilomètres")</ID>
+    <ID>MaxLineLength:RideScreen.kt:MetricLine(RideakIcons.Timer, colors.exploration, formatDuration(state.activeDurationMillis), "", "Durée : ${formatDuration(state.activeDurationMillis)}")</ID>
+    <ID>MaxLineLength:RideScreen.kt:RoundAction(RideakIcons.Play, "Reprendre la sortie", colors.nature, colors.onAccent, 96.dp, outline = colors.night, enabled = enabled, onClick = onResume)</ID>
+    <ID>MaxLineLength:RideScreen.kt:RoundAction(RideakIcons.Stop, "Terminer la sortie", colors.surface, colors.action, 72.dp, outline = colors.action, enabled = enabled, onClick = onStop)</ID>
+    <ID>MaxLineLength:RideScreen.kt:Text("L'accès à la position est refusé. Tu peux l'activer dans les réglages.", style = MaterialTheme.typography.bodyLarge, color = colors.reward)</ID>
+    <ID>MaxLineLength:RideSummaryScreen.kt:Text(formatRideTitle(ride.startedAtEpochMillis), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary)</ID>
+    <ID>MaxLineLength:RideSummaryViewModel.kt:RideSummaryViewModel$val earlierRides = ride?.let { r -&gt; repository.observeFinishedRides().first().filter { it.startedAtEpochMillis &lt; r.startedAtEpochMillis } }.orEmpty()</ID>
+    <ID>MaxLineLength:RidesScreen.kt:text = { Text("${formatRideTitle(ride.startedAtEpochMillis)} (${formatKilometers(ride.distanceMeters)} km), sa trace et ses spots seront supprimés de ce téléphone. Les zones qu'elle seule avait dévoilées retourneront dans le brouillard.") }</ID>
+    <ID>MaxLineLength:WorldMapScreen.kt:LineLayer(id = "rideak-cells", source = cells, color = const(colors.nature), width = const(1.5.dp), opacity = const(0.8f), visible = tab == MapTab.Exploration)</ID>
+    <ID>MaxLineLength:WorldMapScreen.kt:Text(card.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (selected) colors.reward else colors.textPrimary, maxLines = 1)</ID>
+    <ID>ReturnCount:Cells.kt:SlippyTileGrid$override fun boundsOf: GeoBounds?</ID>
+    <ID>ReturnCount:Main.kt:fun isRideable: Boolean</ID>
+    <ID>ReturnCount:RideMetrics.kt:RideMetricsCalculator$fun add: RideMetricsState</ID>
+    <ID>ReturnCount:RideRecorder.kt:RideRecorder$private fun signal: GpsSignal</ID>
+    <ID>StringShouldBeRawString:MarkdownTest.kt:MarkdownTest$"# Titre\n\nUn paragraphe.\n\n## Section\n\n- point un\n- point deux\n"</ID>
+    <ID>StringShouldBeRawString:RegionPack.kt:RegionPackCodec$"place ${place.id.value}\t${place.category}\t${place.name}\t${place.geometry.encode()}"</ID>
+    <ID>StringShouldBeRawString:RegionPackToolTest.kt:RegionPackToolTest$"{\"lat\":${it.first},\"lon\":${it.second}}"</ID>
+    <ID>StringShouldBeRawString:RegionTest.kt:RegionTest$"{\"type\":\"FeatureCollection\"}"</ID>
+    <ID>StringShouldBeRawString:RideakUiTest.kt:RideakUiTest$"# Crédits et licences\n\n## Données cartographiques\n\nDonnées © [OpenStreetMap](https://www.openstreetmap.org/copyright)."</ID>
+    <ID>TooGenericExceptionCaught:RideTrackingService.kt:RideTrackingService$e: Exception</ID>
+    <ID>TooManyFunctions:RideDao.kt:RideDao</ID>
+    <ID>TooManyFunctions:RideRepository.kt:RideRepository</ID>
+    <ID>TooManyFunctions:RideRepository.kt:RoomRideRepository : RideRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

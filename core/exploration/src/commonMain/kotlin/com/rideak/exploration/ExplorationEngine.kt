@@ -99,11 +99,19 @@ class ExplorationEngine(
 
     fun cellsForSegments(segments: List<List<TrackPoint>>): Set<CellId> {
         val cells = LinkedHashSet<CellId>()
-        for (path in pathsFor(segments)) {
-            if (path.size == 1) cells += grid.cellAt(path[0])
-            path.zipWithNext { a, b -> samplesBetween(a, b, interpolation?.stepMeters ?: Double.MAX_VALUE).mapTo(cells, grid::cellAt) }
-        }
+        for (stretch in stretchesFor(segments)) cellsAlong(stretch.map { it.position }, cells)
         return cells
+    }
+
+    /**
+     * Adds to [into] the cells along one continuous [path] (one of [pathsFor]): each sample's cell
+     * and, between consecutive samples, the cells crossed by the straight line joining them.
+     */
+    fun cellsAlong(path: List<GeoPoint>, into: MutableSet<CellId> = LinkedHashSet()): MutableSet<CellId> {
+        if (path.size == 1) into += grid.cellAt(path[0])
+        val step = interpolation?.stepMeters ?: Double.MAX_VALUE
+        for (i in 1 until path.size) samplesBetween(path[i - 1], path[i], step).mapTo(into, grid::cellAt)
+        return into
     }
 
     /**
@@ -118,21 +126,25 @@ class ExplorationEngine(
      * gap must not be bridged (pause, lost signal, removed motorised travel, or no [interpolation]).
      * Cells and place discoveries are both derived from these stretches.
      */
-    fun pathsFor(segments: List<List<TrackPoint>>): List<List<GeoPoint>> {
-        val paths = mutableListOf<List<GeoPoint>>()
+    fun pathsFor(segments: List<List<TrackPoint>>): List<List<GeoPoint>> =
+        stretchesFor(segments).map { stretch -> stretch.map { it.position } }
+
+    /** Same as [pathsFor], keeping each sample's time: lets a live ride process only what is new. */
+    fun stretchesFor(segments: List<List<TrackPoint>>): List<List<TrackPoint>> {
+        val stretches = mutableListOf<List<TrackPoint>>()
         for (segment in segments) {
             val points = filters.fold(segment) { points, filter -> filter.apply(points) }
-            var current = mutableListOf<GeoPoint>()
+            var current = mutableListOf<TrackPoint>()
             points.forEachIndexed { i, point ->
                 if (i > 0 && !bridgeable(points[i - 1], point)) {
-                    paths += current
+                    stretches += current
                     current = mutableListOf()
                 }
-                current += point.position
+                current += point
             }
-            if (current.isNotEmpty()) paths += current
+            if (current.isNotEmpty()) stretches += current
         }
-        return paths
+        return stretches
     }
 
     private fun bridgeable(a: TrackPoint, b: TrackPoint): Boolean {

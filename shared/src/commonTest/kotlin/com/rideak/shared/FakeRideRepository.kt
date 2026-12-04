@@ -45,4 +45,10 @@ class FakeRideRepository : RideRepository {
         finished.forEach { points.remove(it) }
         rides.value = rides.value.filterValues { it.status != RideStatus.FINISHED }
     }
+
+    /** Test setup without coroutines: a finished ride with its points, as if recorded earlier. */
+    fun seedFinishedRide(summary: RideSummary, segments: List<List<TrackPoint>>) {
+        segments.forEachIndexed { segment, track -> points.getOrPut(summary.id) { mutableListOf() } += track.map { segment to it } }
+        rides.value += summary.id to summary.copy(status = RideStatus.FINISHED)
+    }
 }

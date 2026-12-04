@@ -4,6 +4,7 @@ import com.rideak.data.ApplicationScope
 import com.rideak.data.dataModule
 import com.rideak.data.platformDataModule
 import com.rideak.data.recorder.RideRecorder
+import com.rideak.shared.exploration.ExploredRides
 import com.rideak.shared.feature.home.HomeViewModel
 import com.rideak.shared.feature.map.MapLibreOfflineMapStore
 import com.rideak.shared.feature.map.MapFocus
@@ -46,6 +47,7 @@ internal val uiStateModule = module {
     single { DeveloperSettings() }
     single { PlacesFocus() }
     single { MapFocus() }
+    single { ExploredRides(get(), get()) }
 }
 
 private val uiModule = module {
@@ -60,7 +62,7 @@ private val uiModule = module {
     viewModelOf(::RidesViewModel)
     viewModelOf(::ProfileViewModel)
     viewModelOf(::PlacesViewModel)
-    viewModel { (rideId: String) -> RideSummaryViewModel(rideId, get(), get()) }
+    viewModel { (rideId: String) -> RideSummaryViewModel(rideId, get(), get(), get()) }
 }
 
 /** Called once by each host app at startup. */

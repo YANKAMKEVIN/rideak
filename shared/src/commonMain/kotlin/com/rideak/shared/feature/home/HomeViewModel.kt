@@ -2,25 +2,22 @@ package com.rideak.shared.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rideak.data.RideRepository
 import com.rideak.data.recorder.RecorderState
 import com.rideak.data.recorder.RideRecorder
-import com.rideak.exploration.ExplorationEngine
 import com.rideak.exploration.PlaceCategory
-import com.rideak.exploration.PlaceDiscoverer
+import com.rideak.shared.exploration.ExploredRides
+import com.rideak.shared.exploration.history
 import com.rideak.shared.feature.map.Counter
 import com.rideak.shared.feature.territory.RegionSource
 import com.rideak.shared.feature.territory.places
 import com.rideak.shared.feature.territory.TerritoryProgress
 import com.rideak.shared.feature.territory.regions
 import com.rideak.shared.feature.territory.territoryOf
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.withContext
 
 /** The four shortcuts of the home screen, and the place categories each one opens in "Lieux". */
 enum class HomeCategory(val label: String, val categories: Set<PlaceCategory>) {
@@ -42,22 +39,18 @@ data class HomeUiState(
     val categories: Map<HomeCategory, Counter> = emptyMap(),
 )
 
-class HomeViewModel(repository: RideRepository, recorder: RideRecorder, regions: RegionSource) : ViewModel() {
-    private val engine = ExplorationEngine.standard()
-    private val discoverer = PlaceDiscoverer()
-
-    private val totals = repository.observeFinishedRides().map { rides ->
-        // Exploration is derived from the stored points every time: nothing to keep in sync.
-        val segments = repository.finishedSegments()
+class HomeViewModel(explored: ExploredRides, recorder: RideRecorder, regions: RegionSource) : ViewModel() {
+    private val totals = explored.observe().map { rides ->
+        // Each ride's exploration is derived from its stored points once, then remembered.
+        val history = rides.history()
+        val cells = history.cells
+        val found = history.discovered
         val places = regions.places()
-        val (cells, found) = withContext(Dispatchers.Default) {
-            engine.cellsForSegments(segments) to discoverer.discovered(places, engine.pathsFor(segments))
-        }
         val territory = territoryOf(regions.regions(), cells)
         HomeUiState(
-            totalDistanceMeters = rides.sumOf { it.distanceMeters },
+            totalDistanceMeters = rides.sumOf { it.ride.distanceMeters },
             rideCount = rides.size,
-            spotCount = rides.sumOf { it.spotCount },
+            spotCount = rides.sumOf { it.ride.spotCount },
             exploredCells = cells.size,
             territory = territory,
             categories = HomeCategory.entries.associateWith { shortcut ->
