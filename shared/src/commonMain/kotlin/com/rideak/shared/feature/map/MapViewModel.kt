@@ -5,18 +5,20 @@ import androidx.lifecycle.viewModelScope
 import com.rideak.data.PrivacyZoneRepository
 import com.rideak.data.RideRepository
 import com.rideak.exploration.CellId
-import com.rideak.exploration.ExplorationEngine
+import com.rideak.exploration.ExplorationHistory
 import com.rideak.exploration.ExplorationRegion
 import com.rideak.exploration.GeoPoint
 import com.rideak.exploration.Place
 import com.rideak.exploration.anchor
 import com.rideak.exploration.PlaceCategory
-import com.rideak.exploration.PlaceDiscoverer
 import com.rideak.exploration.PrivacyMask
 import com.rideak.exploration.PrivacyZone
+import com.rideak.exploration.RideExploration
 import com.rideak.exploration.SlippyTileGrid
 import com.rideak.exploration.TrackPoint
 import com.rideak.shared.di.DeveloperSettings
+import com.rideak.shared.exploration.ExploredRide
+import com.rideak.shared.exploration.ExploredRides
 import com.rideak.shared.feature.territory.RegionSource
 import com.rideak.shared.feature.territory.TerritoryProgress
 import com.rideak.shared.feature.territory.territoryOf
@@ -102,6 +104,7 @@ class MapViewModel(
     private val developer: DeveloperSettings,
     private val regions: RegionSource,
     privacy: PrivacyZoneRepository,
+    explored: ExploredRides,
 ) : ViewModel() {
     private class Ridden(
         val segments: List<List<GeoPoint>>,
@@ -121,25 +124,28 @@ class MapViewModel(
      * so a ride finished meanwhile must appear and "delete all my data" must clear the tracks.
      * The debug stress ride is followed too, so toggling it shows without leaving the tab.
      */
-    private val ridden = combine(repository.observeFinishedRides(), developer.mapStressTest) { _, stress -> loadRidden(stress) }
+    private val ridden = combine(explored.observe(), developer.mapStressTest) { rides, stress -> loadRidden(rides, stress) }
 
     val state: StateFlow<WorldMapUiState> =
         combine(ridden, privacy.observeZones(), shareMode, filter) { ridden, zones, share, filter ->
             withContext(Dispatchers.Default) { build(ridden, zones, share, filter) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorldMapUiState())
 
-    private suspend fun loadRidden(stress: Boolean): Ridden {
-        val track = repository.finishedSegments() + if (stress) listOf(stressTrack()) else emptyList()
+    private suspend fun loadRidden(rides: List<ExploredRide>, stress: Boolean): Ridden {
+        val stressSegments = if (stress) listOf(stressTrack()) else emptyList()
+        val track = repository.finishedSegments() + stressSegments
         val spots = repository.finishedSpots().map { it.position }
         val packs = regions.packs()
         return withContext(Dispatchers.Default) {
-            val engine = ExplorationEngine.standard(grid)
             val places = packs.flatMap { it.places }
-            val found = PlaceDiscoverer().discovered(places, engine.pathsFor(track))
+            // Each finished ride's exploration is remembered; only the debug stress ride is replayed here.
+            val stressed = if (stress) listOf(RideExploration.of(stressSegments, places)) else emptyList()
+            val history = ExplorationHistory(rides.map { it.exploration } + stressed)
+            val found = history.discovered
             Ridden(
                 segments = track.map { segment -> segment.map { it.position } },
                 spots = spots,
-                explored = engine.cellsForSegments(track),
+                explored = history.cells,
                 regions = packs.map { it.region },
                 places = places.groupBy { it.category }.mapValues { (_, list) -> Counter(list.count { it.id in found }, list.size) },
                 discovered = places.filter { it.id in found },

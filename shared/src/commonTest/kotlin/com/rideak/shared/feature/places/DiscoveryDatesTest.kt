@@ -5,7 +5,12 @@ import com.rideak.exploration.Place
 import com.rideak.exploration.PlaceCategory
 import com.rideak.exploration.PlaceGeometry
 import com.rideak.exploration.PlaceId
+import com.rideak.exploration.RideExploration
+import com.rideak.exploration.RideId
 import com.rideak.exploration.TrackPoint
+import com.rideak.ride.RideStatus
+import com.rideak.ride.RideSummary
+import com.rideak.shared.exploration.ExploredRide
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,10 +26,12 @@ class DiscoveryDatesTest {
         val near = monument("near", 200.0)
         val far = monument("far", 1_200.0)
         val never = monument("never", 5_000.0)
-        val dates = discoveryDates(
-            listOf(near, far, never),
-            listOf(1_000L to ride(400, 1_000L), 2_000L to ride(1_500, 2_000L), 3_000L to ride(1_500, 3_000L)),
+        val places = listOf(near, far, never)
+        fun explored(start: Long, toMeters: Int) = ExploredRide(
+            RideSummary(RideId("r$start"), start, start + 1_000, RideStatus.FINISHED, 1_000, toMeters.toDouble(), 1_000, 5.0, 0.0),
+            RideExploration.of(ride(toMeters, start), places),
         )
+        val dates = discoveryDates(listOf(explored(1_000L, 400), explored(2_000L, 1_500), explored(3_000L, 1_500)))
         assertEquals(mapOf(PlaceId("near") to 1_000L, PlaceId("far") to 2_000L), dates)
     }
 }

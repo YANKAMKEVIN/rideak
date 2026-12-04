@@ -2,10 +2,12 @@ package com.rideak.shared.feature.rides
 
 import com.rideak.exploration.ExplorationEngine
 import com.rideak.exploration.GeoPoint
+import com.rideak.exploration.RideExploration
 import com.rideak.exploration.RideId
 import com.rideak.exploration.TrackPoint
 import com.rideak.ride.RideStatus
 import com.rideak.ride.RideSummary
+import com.rideak.shared.exploration.ExploredRide
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -24,13 +26,14 @@ class RideListTest {
     @Test
     fun ridesAreGroupedByMonthWithTheirZonesRevealedFirst() {
         val engine = ExplorationEngine.standard()
+        fun explored(ride: RideSummary, track: List<List<TrackPoint>>) = ExploredRide(ride, RideExploration.of(track, emptyList(), engine))
+        // Oldest first, as ExploredRides gives them.
         val items = rideListItems(
             listOf(
-                ride("again", november, 1_000.0) to track(600, november),
-                ride("first", october, 2_000.0) to track(600, october),
-                ride("further", october + 86_400_000, 3_000.0) to track(1_400, october + 86_400_000),
+                explored(ride("first", october, 2_000.0), track(600, october)),
+                explored(ride("further", october + 86_400_000, 3_000.0), track(1_400, october + 86_400_000)),
+                explored(ride("again", november, 1_000.0), track(600, november)),
             ),
-            engine,
         )
         assertEquals(listOf("again", "further", "first"), items.map { it.ride.id.value })
         assertEquals(0, items[0].revealedCells, "same streets as the first ride")

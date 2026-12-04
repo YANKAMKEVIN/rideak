@@ -15,6 +15,8 @@ import com.rideak.ride.RideSummary
 import com.rideak.shared.FakePrivacyZoneRepository
 import com.rideak.shared.FakeRideRepository
 import com.rideak.shared.di.DeveloperSettings
+import com.rideak.shared.exploration.ExploredRides
+import com.rideak.shared.feature.territory.RegionSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -59,7 +61,7 @@ class MapViewModelTest {
     fun aRideFinishedAfterOpeningTheMapAppearsAndDeletingDataClearsIt() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val rides = FakeRideRepository()
-        val vm = MapViewModel(rides, DeveloperSettings(), { emptyList() }, FakePrivacyZoneRepository())
+        val vm = MapViewModel(rides, DeveloperSettings(), { emptyList() }, FakePrivacyZoneRepository(), ExploredRides(rides, RegionSource { emptyList() }))
         backgroundScope.launch { vm.state.collect {} }
 
         vm.awaitState { it.tracks == noTracks }
@@ -84,7 +86,8 @@ class MapViewModelTest {
             listOf(PlaceGeometry.Polygon(listOf(GeoPoint(49.0, 2.0), GeoPoint(49.0, 2.2), GeoPoint(49.1, 2.2)))),
             "tile17", emptySet(),
         )
-        val vm = MapViewModel(rides, DeveloperSettings(), { listOf(RegionPackCodec.Pack(region, "OSM", listOf(park, river, forest))) }, FakePrivacyZoneRepository())
+        val packs = RegionSource { listOf(RegionPackCodec.Pack(region, "OSM", listOf(park, river, forest))) }
+        val vm = MapViewModel(rides, DeveloperSettings(), packs, FakePrivacyZoneRepository(), ExploredRides(rides, packs))
         backgroundScope.launch { vm.state.collect {} }
         rides.finishRide("r1")
 
@@ -131,7 +134,8 @@ class MapViewModelTest {
             listOf(PlaceGeometry.Polygon(listOf(GeoPoint(49.0, 2.0), GeoPoint(49.0, 2.2), GeoPoint(49.1, 2.2)))),
             "tile17", emptySet(),
         )
-        val vm = MapViewModel(rides, DeveloperSettings(), { listOf(RegionPackCodec.Pack(region, "OSM", listOf(park, river))) }, FakePrivacyZoneRepository())
+        val packs = RegionSource { listOf(RegionPackCodec.Pack(region, "OSM", listOf(park, river))) }
+        val vm = MapViewModel(rides, DeveloperSettings(), packs, FakePrivacyZoneRepository(), ExploredRides(rides, packs))
         backgroundScope.launch { vm.state.collect {} }
         rides.finishRide("r1")
         vm.awaitState { it.shownPlaces.size == 2 }

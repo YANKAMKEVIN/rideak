@@ -14,6 +14,7 @@ import com.rideak.exploration.Progression
 import com.rideak.exploration.suggestPrivacySpots
 import com.rideak.shared.di.AppInfo
 import com.rideak.shared.di.DeveloperSettings
+import com.rideak.shared.exploration.ExploredRides
 import com.rideak.shared.feature.progress.badgeUnlockDates
 import com.rideak.shared.feature.progress.playerStats
 import com.rideak.shared.feature.territory.RegionSource
@@ -48,6 +49,7 @@ class ProfileViewModel(
     private val privacy: PrivacyZoneRepository,
     regions: RegionSource,
     private val settings: AppSettings,
+    explored: ExploredRides,
 ) : ViewModel() {
     val showDeveloperTools = appInfo.isDebug
     val simulation: StateFlow<Boolean> = selector.useSimulation
@@ -61,14 +63,13 @@ class ProfileViewModel(
     fun setMapStressTest(enabled: Boolean) { developer.mapStressTest.value = enabled }
 
     /** Level and badges, derived from every finished ride (nothing stored). */
-    val progressState: StateFlow<ProgressUiState> = rides.observeFinishedRides().map { finished ->
-        val tracks = finished.map { it to rides.track(it.id) }
+    val progressState: StateFlow<ProgressUiState> = explored.observe().map { finished ->
         val packs = regions.packs()
         withContext(Dispatchers.Default) {
             val regionList = packs.map { it.region }
             val places = packs.flatMap { it.places }
-            val stats = playerStats(finished, tracks.flatMap { it.second }, regionList, places)
-            ProgressUiState(stats, Progression.level(Progression.xp(stats)), badgeUnlockDates(tracks, regionList, places))
+            val stats = playerStats(finished, regionList, places)
+            ProgressUiState(stats, Progression.level(Progression.xp(stats)), badgeUnlockDates(finished, regionList, places))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProgressUiState())
 

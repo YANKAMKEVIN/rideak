@@ -2,13 +2,13 @@ package com.rideak.shared.feature.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rideak.data.RideRepository
-import com.rideak.exploration.ExplorationEngine
+import com.rideak.exploration.ExplorationHistory
 import com.rideak.exploration.Place
 import com.rideak.exploration.PlaceCategory
-import com.rideak.exploration.PlaceDiscoverer
 import com.rideak.exploration.PlaceId
-import com.rideak.exploration.TrackPoint
+import com.rideak.shared.exploration.ExploredRide
+import com.rideak.shared.exploration.ExploredRides
+import com.rideak.shared.exploration.history
 import com.rideak.shared.feature.territory.RegionSource
 import com.rideak.shared.feature.territory.places
 import kotlinx.coroutines.Dispatchers
@@ -37,15 +37,11 @@ data class PlacesUiState(
 }
 
 /** Every known place, split into discovered (derived from all finished rides) and still hidden. */
-class PlacesViewModel(repository: RideRepository, regions: RegionSource) : ViewModel() {
-    private val engine = ExplorationEngine.standard()
-    private val discoverer = PlaceDiscoverer()
-
-    val state: StateFlow<PlacesUiState> = repository.observeFinishedRides().map { rides ->
+class PlacesViewModel(explored: ExploredRides, regions: RegionSource) : ViewModel() {
+    val state: StateFlow<PlacesUiState> = explored.observe().map { rides ->
         val places = regions.places()
-        val tracks = rides.sortedBy { it.startedAtEpochMillis }.map { it.startedAtEpochMillis to repository.track(it.id) }
         withContext(Dispatchers.Default) {
-            val found = discoveryDates(places, tracks, engine, discoverer)
+            val found = discoveryDates(rides)
             PlacesUiState(
                 loading = false,
                 sections = places.groupBy { it.category }.entries.sortedBy { it.key }.map { (category, list) ->
@@ -62,23 +58,9 @@ class PlacesViewModel(repository: RideRepository, regions: RegionSource) : ViewM
 }
 
 /**
- * When each place was discovered: the start of the first ride, in [rides] order (oldest first),
- * whose own track discovers it. A place is discovered by the history iff one ride touches it, so
- * this finds the same places as replaying every ride together.
+ * When each place was discovered: the start of the first ride (oldest first, see
+ * [ExplorationHistory.firstDiscoveries]) whose own track discovers it. A place is discovered by
+ * the history iff one ride touches it, so this finds the same places as replaying every ride together.
  */
-internal fun discoveryDates(
-    places: List<Place>,
-    rides: List<Pair<Long, List<List<TrackPoint>>>>,
-    engine: ExplorationEngine = ExplorationEngine.standard(),
-    discoverer: PlaceDiscoverer = PlaceDiscoverer(),
-): Map<PlaceId, Long> {
-    val dates = mutableMapOf<PlaceId, Long>()
-    var remaining = places
-    for ((startedAt, track) in rides) {
-        if (remaining.isEmpty()) break
-        val found = discoverer.discovered(remaining, engine.pathsFor(track))
-        found.forEach { dates[it] = startedAt }
-        remaining = remaining.filterNot { it.id in found }
-    }
-    return dates
-}
+internal fun discoveryDates(rides: List<ExploredRide>): Map<PlaceId, Long> =
+    rides.history().firstDiscoveries().mapValues { (_, index) -> rides[index].ride.startedAtEpochMillis }
