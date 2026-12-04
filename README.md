@@ -70,7 +70,7 @@ ou `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimula
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) à chaque push et PR : detekt, build Android, lint,
 tests JVM avec seuil de couverture, et tests iOS (domaine + UI Compose) sur macOS. Une PR ne se fusionne
-que si tout est vert (`main` protégée).
+que si tout est vert (à imposer dans GitHub : Settings → Branches → règle sur `main` exigeant les deux jobs de CI).
 
 ## Roadmap
 
