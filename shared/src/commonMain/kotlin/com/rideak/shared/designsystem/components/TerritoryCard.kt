@@ -1,29 +1,32 @@
 package com.rideak.shared.designsystem.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rideak.shared.designsystem.RideakTheme
-import com.rideak.shared.designsystem.icons.RideakIcons
+import com.rideak.shared.designsystem.manga.CapsText
+import com.rideak.shared.designsystem.manga.panel
+import com.rideak.shared.designsystem.manga.screentone
+import com.rideak.shared.designsystem.manga.tone
 import com.rideak.shared.feature.territory.TerritoryProgress
 import kotlin.math.floor
 
@@ -31,7 +34,8 @@ import kotlin.math.floor
 private val milestones = listOf(10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000)
 
 /**
- * "Mon territoire". With a [territory] (the rider explored part of a known region) the bar is the
+ * "Mon territoire", as two panels: the share in a flat blue panel, the explored cells in a screentoned
+ * one, then the growing bar. With a [territory] (the rider explored part of a known region) the bar is the
  * real share of its rideable cells; otherwise it shows progress toward the next cell milestone.
  */
 @Composable
@@ -63,33 +67,55 @@ fun TerritoryCard(exploredCells: Int, modifier: Modifier = Modifier, territory: 
         stage = milestones.count { it <= exploredCells }
     }
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.surface, RideakTheme.shapes.medium)
-            .border(1.dp, colors.lightSurface.copy(alpha = 0.25f), RideakTheme.shapes.medium)
-            .padding(horizontal = RideakTheme.spacing.m, vertical = 14.dp)
-            .clearAndSetSemantics {
-                contentDescription = description
-                progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
-            },
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .panel(colors, shadow = true)
+                .padding(10.dp)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+                },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier.size(44.dp).background(colors.nature.copy(alpha = 0.15f), RideakTheme.shapes.pill),
-                contentAlignment = Alignment.Center,
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The share of the territory: a flat blue panel, the figure in Bangers.
+            Column(Modifier.weight(SHARE_WEIGHT).fillMaxHeight().panel(colors, fill = colors.exploration).padding(8.dp)) {
+                Figure(badge, colors.onAccent)
+                CapsText(title, color = colors.onAccent, fit = true)
+            }
+            // The explored cells: a screentoned panel.
+            Column(
+                Modifier.weight(1f).fillMaxHeight().panel(colors).screentone(colors.tone).padding(8.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Icon(RideakIcons.Leaf, contentDescription = null, tint = colors.nature, modifier = Modifier.size(28.dp))
+                if (territory != null) {
+                    Figure("${territory.explored} / ${territory.total}", colors.textPrimary)
+                    CapsText("zones praticables", fit = true)
+                } else {
+                    Text(subtitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = colors.textPrimary)
+                }
             }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.textPrimary)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-            }
-            Text(badge, style = MaterialTheme.typography.labelLarge, color = colors.nature)
         }
         GrowingBar(fraction, colors.nature, stage)
     }
 }
+
+@Composable
+private fun Figure(
+    value: String,
+    color: Color,
+) {
+    BasicText(
+        value,
+        style = RideakTheme.typography.impact.copy(fontSize = 32.sp, lineHeight = 34.sp, color = color),
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(16.sp, 32.sp, 1.sp),
+    )
+}
+
+private const val SHARE_WEIGHT = 0.8f
 
 /** Floored so 100 % only shows when every cell is done; anything started shows at least "< 1 %". */
 internal fun formatPercent(fraction: Float): String {

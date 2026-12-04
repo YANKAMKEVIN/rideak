@@ -1,6 +1,8 @@
 package com.rideak.shared.feature.profile
 
-import androidx.compose.foundation.background
+import com.rideak.shared.designsystem.manga.Tag
+import com.rideak.shared.designsystem.manga.PageTitle
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -57,12 +59,12 @@ fun ProfileScreen(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(RideakTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.m),
     ) {
-        Text("Profil", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })
+        PageTitle("Profil")
         LevelCard(progress.level)
         BadgeGrid(progress.stats, unlockedAt = progress.badgeDates)
 
         Column(
-            Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.medium).padding(RideakTheme.spacing.m),
+            Modifier.fillMaxWidth().panel(c).padding(RideakTheme.spacing.m),
             verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s),
         ) {
             Text("Pendant la sortie", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })
@@ -79,10 +81,10 @@ fun ProfileScreen(
 
         if (viewModel.showDeveloperTools) {
             Column(
-                Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.medium).padding(RideakTheme.spacing.m),
+                Modifier.fillMaxWidth().panel(c).padding(RideakTheme.spacing.m),
                 verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s),
             ) {
-                Text("OUTILS DE DÉVELOPPEMENT", style = MaterialTheme.typography.labelMedium, color = c.reward)
+                Tag("Outils de développement")
                 SwitchRow("Sortie simulée", "Rejoue une boucle de ~3,8 km autour de Cergy à 22 km/h, sans GPS.", simulation, viewModel::setSimulation)
                 SwitchRow("Carte : 1 000 zones de test", "Ajoute une exploration synthétique pour mesurer le rendu de la carte.", stress, viewModel::setMapStressTest)
             }
@@ -110,7 +112,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
 private fun AboutSection(onPrivacyPolicy: () -> Unit, onCredits: () -> Unit, onEraseAll: () -> Unit) {
     val c = RideakTheme.colors
     var confirmErase by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.medium).padding(vertical = RideakTheme.spacing.s)) {
+    Column(Modifier.fillMaxWidth().panel(c).padding(vertical = RideakTheme.spacing.s)) {
         TextButton(onClick = onPrivacyPolicy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text("Politique de confidentialité", color = c.textPrimary, modifier = Modifier.fillMaxWidth())
         }
@@ -118,7 +120,7 @@ private fun AboutSection(onPrivacyPolicy: () -> Unit, onCredits: () -> Unit, onE
             Text("Crédits et licences", color = c.textPrimary, modifier = Modifier.fillMaxWidth())
         }
         TextButton(onClick = { confirmErase = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text("Effacer toutes mes données", color = c.action, modifier = Modifier.fillMaxWidth())
+            Text("Effacer toutes mes données", color = c.textPrimary, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth())
         }
     }
     if (confirmErase) {
@@ -127,7 +129,7 @@ private fun AboutSection(onPrivacyPolicy: () -> Unit, onCredits: () -> Unit, onE
             title = { Text("Effacer toutes tes données ?") },
             text = { Text("Tes sorties terminées, leurs traces, tes spots favoris et tes zones privées seront supprimés de ce téléphone. C'est définitif.") },
             confirmButton = {
-                TextButton(onClick = { confirmErase = false; onEraseAll() }) { Text("Tout effacer", color = c.action) }
+                TextButton(onClick = { confirmErase = false; onEraseAll() }) { Text("Tout effacer", color = c.textPrimary, fontWeight = FontWeight.ExtraBold) }
             },
             dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("Annuler") } },
         )

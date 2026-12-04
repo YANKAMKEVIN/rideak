@@ -24,9 +24,9 @@
 	<array>
 		<string>location</string>
 	</array>
-	<!-- The whole UI is dark: light status bar text everywhere. -->
+	<!-- Menus are drawn on Manga White paper: dark status bar text. Ride mode switches it to light (SystemBarsFor). -->
 	<key>UIStatusBarStyle</key>
-	<string>UIStatusBarStyleLightContent</string>
+	<string>UIStatusBarStyleDarkContent</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

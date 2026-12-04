@@ -1,13 +1,13 @@
 package com.rideak.shared.feature.summary
 
+import com.rideak.shared.designsystem.manga.CapsText
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,8 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -84,7 +82,7 @@ fun RideSummaryScreen(rideId: String, onBack: () -> Unit, fresh: Boolean = false
     val viewModel: RideSummaryViewModel = koinViewModel(key = rideId) { parametersOf(rideId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val ride = state.ride
-    Box(Modifier.fillMaxSize().background(RideakTheme.colors.night)) {
+    Box(Modifier.fillMaxSize().background(RideakTheme.colors.background)) {
         when {
             state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             ride == null -> Text("Sortie introuvable.", color = RideakTheme.colors.textSecondary, modifier = Modifier.align(Alignment.Center))
@@ -120,12 +118,8 @@ private fun Summary(state: RideSummaryUiState, onBack: () -> Unit, fresh: Boolea
             IconButton(onClick = onBack) {
                 Icon(RideakIcons.Back, contentDescription = "Retour", tint = c.textPrimary)
             }
-            Box(
-                Modifier.size(52.dp).clip(RideakTheme.shapes.pill)
-                    .background(Brush.linearGradient(listOf(c.exploration, c.nature))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(RideakIcons.Bike, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+            Box(Modifier.size(52.dp).panel(c, fill = c.exploration), contentAlignment = Alignment.Center) {
+                Icon(RideakIcons.Bike, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(30.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
@@ -138,11 +132,14 @@ private fun Summary(state: RideSummaryUiState, onBack: () -> Unit, fresh: Boolea
             }
         }
 
-        RideMap(
-            track = state.segments,
-            spots = state.spots.map { it.position },
-            modifier = Modifier.fillMaxWidth().height(280.dp),
-        )
+        // The map sits in its own panel: the ink frame is the only thing drawn around it.
+        Box(Modifier.padding(horizontal = spacing.m).fillMaxWidth().height(280.dp).panel(c, shadow = true).padding(spacing.panelBorder)) {
+            RideMap(
+                track = state.segments,
+                spots = state.spots.map { it.position },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
 
         Column(Modifier.padding(spacing.m), verticalArrangement = Arrangement.spacedBy(spacing.m)) {
             // Right under the map, above what they switch: the spots list is visible without scrolling.
@@ -152,8 +149,9 @@ private fun Summary(state: RideSummaryUiState, onBack: () -> Unit, fresh: Boolea
                     Staged(step = 0, animate = celebrate) {
                         Text(
                             "SORTIE TERMINÉE !",
-                            style = RideakTheme.typography.impact.copy(fontSize = 40.sp, lineHeight = 44.sp, shadow = Shadow(Color.Black, Offset(3f, 4f), 6f)),
-                            color = c.mangaWhite,
+                            // Ink lettering with a hard yellow shadow, like a sound effect on the panel.
+                            style = RideakTheme.typography.impact.copy(fontSize = 40.sp, lineHeight = 44.sp, shadow = Shadow(c.reward, Offset(5f, 5f), 0f)),
+                            color = c.textPrimary,
                             modifier = Modifier.graphicsLayer(rotationZ = -3f).semantics { heading() },
                         )
                     }
@@ -193,11 +191,12 @@ private fun StatsPanel(state: RideSummaryUiState) {
     )
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-            .background(c.surface, RideakTheme.shapes.medium)
+            .panel(c)
             .padding(vertical = RideakTheme.spacing.m),
     ) {
         StatColumn(left, Modifier.weight(1f))
-        Box(Modifier.width(1.dp).fillMaxHeight().background(c.lightSurface.copy(alpha = 0.2f)))
+        // The gutter between the two halves: an ink rule, as between two panels.
+        Box(Modifier.width(RideakTheme.spacing.panelBorder).fillMaxHeight().background(c.line))
         StatColumn(right, Modifier.weight(1f))
     }
 }
@@ -212,18 +211,20 @@ private fun StatColumn(stats: List<Stat>, modifier: Modifier) {
                 Modifier.clearAndSetSemantics { contentDescription = "${stat.label} : ${stat.value}" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(stat.icon, contentDescription = null, tint = stat.tint, modifier = Modifier.size(42.dp))
+                // Flat palette fill, ink icon: the colour is a cue, never the only one (the label says it).
+                Box(Modifier.size(42.dp).panel(RideakTheme.colors, fill = stat.tint, border = 2.dp), contentAlignment = Alignment.Center) {
+                    Icon(stat.icon, contentDescription = null, tint = RideakTheme.colors.onAccent, modifier = Modifier.size(26.dp))
+                }
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         stat.value,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = RideakTheme.typography.impact.copy(fontSize = 22.sp, lineHeight = 24.sp),
                         color = RideakTheme.colors.textPrimary,
                         maxLines = 1,
                         softWrap = false,
                     )
-                    Text(stat.label, style = MaterialTheme.typography.bodyMedium, color = RideakTheme.colors.textSecondary)
+                    CapsText(stat.label, color = RideakTheme.colors.textSecondary, maxLines = 1)
                 }
             }
         }
@@ -243,10 +244,12 @@ private fun SpotsList(state: RideSummaryUiState) {
     }
     state.spots.forEachIndexed { i, spot ->
         Row(
-            Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.medium).padding(RideakTheme.spacing.m),
+            Modifier.fillMaxWidth().panel(c).padding(RideakTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(RideakIcons.Heart, contentDescription = null, tint = c.action, modifier = Modifier.size(24.dp))
+            Box(Modifier.size(36.dp).panel(c, fill = c.action, border = 2.dp), contentAlignment = Alignment.Center) {
+                Icon(RideakIcons.Heart, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(20.dp))
+            }
             Spacer(Modifier.width(12.dp))
             // Named by when and where, rather than "Spot 1".
             val place = state.spotPlaces.getOrNull(i)
@@ -258,28 +261,28 @@ private fun SpotsList(state: RideSummaryUiState) {
     }
 }
 
-/** Pill tabs (mockup: "Aperçu / Lieux / Photos"); Photos arrives with its feature. */
+/** Tabs as two small panels (mockup: "Aperçu / Lieux / Photos"); Photos arrives with its feature. */
 @Composable
 private fun Tabs(selected: Int, spotCount: Int, onSelect: (Int) -> Unit) {
     val c = RideakTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.pill).padding(6.dp),
+        Modifier.fillMaxWidth().panel(c).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         listOf("Aperçu", "Spots ($spotCount)").forEachIndexed { index, label ->
             val isSelected = index == selected
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp)
-                    .clip(RideakTheme.shapes.pill)
-                    .then(if (isSelected) Modifier.border(1.5.dp, c.mangaWhite, RideakTheme.shapes.pill) else Modifier)
+                    // Selected: a yellow ink-framed cartouche AND a heavier label, not colour alone.
+                    .then(if (isSelected) Modifier.panel(c, fill = c.reward, border = 2.dp) else Modifier)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isSelected) c.textPrimary else c.textSecondary,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Normal,
+                    color = if (isSelected) c.onAccent else c.textSecondary,
                 )
             }
         }

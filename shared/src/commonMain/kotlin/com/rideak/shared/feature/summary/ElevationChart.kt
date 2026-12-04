@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -27,7 +26,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 
-/** Altitude along the ride (mockup "5. FIN DE SORTIE"): red line with a fading fill, light axes. */
+/** Altitude along the ride (mockup "5. FIN DE SORTIE"): a flat red area under an ink line, light axes. */
 @Composable
 fun ElevationChart(profile: List<ProfilePoint>, modifier: Modifier = Modifier) {
     val colors = RideakTheme.colors
@@ -51,7 +50,7 @@ fun ElevationChart(profile: List<ProfilePoint>, modifier: Modifier = Modifier) {
                 Text("${minAlt.toInt()}", style = label, color = colors.textSecondary, modifier = Modifier.padding(top = 34.dp))
             }
             Canvas(Modifier.weight(1f).height(120.dp)) {
-                val grid = colors.lightSurface.copy(alpha = 0.15f)
+                val grid = colors.line.copy(alpha = 0.2f)
                 listOf(0f, 0.5f, 1f).forEach { f -> drawLine(grid, Offset(0f, size.height * f), Offset(size.width, size.height * f)) }
                 fun point(p: ProfilePoint) = Offset(
                     (p.distanceMeters / totalDistance * size.width).toFloat(),
@@ -67,8 +66,8 @@ fun ElevationChart(profile: List<ProfilePoint>, modifier: Modifier = Modifier) {
                     lineTo(0f, size.height)
                     close()
                 }
-                drawPath(area, Brush.verticalGradient(listOf(colors.action.copy(alpha = 0.55f), colors.action.copy(alpha = 0.05f))))
-                drawPath(line, colors.action, style = Stroke(3.5f, join = StrokeJoin.Round))
+                drawPath(area, colors.action.copy(alpha = 0.45f))
+                drawPath(line, colors.line, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 36.dp)) {
