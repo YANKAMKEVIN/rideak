@@ -1,5 +1,6 @@
 package com.rideak.shared.feature.legal
 
+import com.rideak.shared.designsystem.manga.PageTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,7 +54,7 @@ fun LegalScreen(file: String, onBack: () -> Unit) {
 fun LegalDocument(blocks: List<MarkdownBlock>, onBack: () -> Unit) {
     val c = RideakTheme.colors
     LazyColumn(
-        Modifier.fillMaxSize().background(c.night).windowInsetsPadding(WindowInsets.safeDrawing),
+        Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -63,7 +64,7 @@ fun LegalDocument(blocks: List<MarkdownBlock>, onBack: () -> Unit) {
                     IconButton(onClick = onBack) {
                         Icon(RideakIcons.Back, contentDescription = "Retour", tint = c.textPrimary)
                     }
-                    Text(block.text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })
+                    PageTitle(block.text)
                 }
                 is MarkdownBlock.Heading -> Text(
                     block.text,
@@ -73,7 +74,7 @@ fun LegalDocument(blocks: List<MarkdownBlock>, onBack: () -> Unit) {
                     modifier = Modifier.padding(top = 12.dp).semantics { heading() },
                 )
                 is MarkdownBlock.Bullet -> Row {
-                    Text("•", style = MaterialTheme.typography.bodyLarge, color = c.reward, modifier = Modifier.padding(end = 8.dp))
+                    Text("■", style = MaterialTheme.typography.bodyLarge, color = c.textPrimary, modifier = Modifier.padding(end = 8.dp))
                     Text(rich(block.text), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
                 }
                 is MarkdownBlock.Paragraph -> Text(rich(block.text), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
@@ -85,7 +86,8 @@ fun LegalDocument(blocks: List<MarkdownBlock>, onBack: () -> Unit) {
 @Composable
 private fun rich(text: String): AnnotatedString {
     val c = RideakTheme.colors
-    val linkStyle = TextLinkStyles(SpanStyle(color = c.exploration, textDecoration = TextDecoration.Underline))
+    // Blue text would fall to 3:1 on paper: links are bold ink, underlined.
+    val linkStyle = TextLinkStyles(SpanStyle(color = c.textPrimary, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline))
     return buildAnnotatedString {
         parseInline(text).forEach { span ->
             when {

@@ -1,7 +1,7 @@
 package com.rideak.shared.designsystem.components
 
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -41,9 +40,7 @@ fun ExplorationProgressBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RideakTheme.shapes.medium)
-            .background(colors.surface)
-            .border(1.dp, colors.lightSurface.copy(alpha = 0.25f), RideakTheme.shapes.medium)
+            .panel(colors, shadow = true)
             .padding(RideakTheme.spacing.m)
             .clearAndSetSemantics {
                 contentDescription = "$regionName, $percentText"
@@ -53,10 +50,10 @@ fun ExplorationProgressBar(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.size(44.dp).clip(RideakTheme.shapes.pill).background(colors.nature.copy(alpha = 0.15f)),
+                Modifier.size(44.dp).panel(colors, fill = colors.nature, border = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(RideakIcons.Leaf, contentDescription = null, tint = colors.nature, modifier = Modifier.size(28.dp))
+                Icon(RideakIcons.Leaf, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(28.dp))
             }
             Column {
                 Text(
@@ -68,10 +65,8 @@ fun ExplorationProgressBar(
                 Text(percentText, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
             }
         }
-        Box(Modifier.fillMaxWidth().height(10.dp).clip(RideakTheme.shapes.pill).background(colors.surfaceRaised)) {
-            Box(
-                Modifier.fillMaxWidth(fraction).height(10.dp).clip(RideakTheme.shapes.pill).background(colors.nature),
-            )
+        Box(Modifier.fillMaxWidth().height(14.dp).panel(colors, fill = colors.surfaceSunken, border = 2.dp).padding(2.dp)) {
+            Box(Modifier.fillMaxWidth(fraction).height(10.dp).background(colors.nature))
         }
     }
 }

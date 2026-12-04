@@ -1,6 +1,8 @@
 package com.rideak.shared.feature.profile
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.RectangleShape
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +37,7 @@ fun PrivacySection(
 ) {
     val c = RideakTheme.colors
     Column(
-        Modifier.fillMaxWidth().background(c.surface, RideakTheme.shapes.medium).padding(RideakTheme.spacing.m),
+        Modifier.fillMaxWidth().panel(c).padding(RideakTheme.spacing.m),
         verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s),
     ) {
         Text("Zones privées", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.semantics { heading() })
@@ -52,14 +54,14 @@ fun PrivacySection(
                     color = c.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { onRemove(zone) }, modifier = Modifier.heightIn(min = 44.dp)) {
-                    Text("Retirer", color = c.action)
+                TextButton(onClick = { onRemove(zone) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Retirer", color = c.textPrimary, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
         state.suggestions.forEach { suggestion ->
             Column(
-                Modifier.fillMaxWidth().background(c.surfaceRaised, RideakTheme.shapes.medium).padding(RideakTheme.spacing.m),
+                Modifier.fillMaxWidth().panel(c, fill = c.surfaceSunken, border = 2.dp).padding(RideakTheme.spacing.m),
                 verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s),
             ) {
                 Text(
@@ -70,8 +72,10 @@ fun PrivacySection(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     labels.forEach { label ->
                         OutlinedButton(
+                            shape = RectangleShape,
+                            border = BorderStroke(2.dp, c.line),
                             onClick = { onProtect(suggestion, label) },
-                            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp),
                         ) {
                             Text(label, color = c.textPrimary, maxLines = 1)

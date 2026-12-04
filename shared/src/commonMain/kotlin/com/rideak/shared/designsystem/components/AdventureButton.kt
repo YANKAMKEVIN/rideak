@@ -1,7 +1,10 @@
 package com.rideak.shared.designsystem.components
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,7 +38,6 @@ import com.rideak.shared.designsystem.RideakTheme
 import com.rideak.shared.designsystem.manga.inkFrame
 import com.rideak.shared.designsystem.manga.tilted
 import com.rideak.shared.platform.rememberReducedMotion
-import kotlinx.coroutines.delay
 
 /**
  * The one primary call to action of a screen ("PARTIR À L'AVENTURE"): a red manga panel slanted by a
@@ -98,16 +99,25 @@ private fun Shout(
 ) {
     val colors = RideakTheme.colors
     val still = rememberReducedMotion() || !beating
-    val beat = remember { Animatable(1f) }
-    if (!still) {
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(BEAT_PAUSE_MS)
-                beat.animateTo(BEAT_SCALE, tween(BEAT_UP_MS))
-                beat.animateTo(1f, tween(BEAT_DOWN_MS))
-            }
+    // An infinite transition, not a coroutine loop: UI tests pause it instead of waiting for it forever.
+    val scale =
+        if (still) {
+            1f
+        } else {
+            val beat by rememberInfiniteTransition().animateFloat(
+                initialValue = 1f,
+                targetValue = 1f,
+                animationSpec =
+                    infiniteRepeatable(
+                        keyframes {
+                            durationMillis = BEAT_PAUSE_MS + BEAT_UP_MS + BEAT_DOWN_MS
+                            1f at BEAT_PAUSE_MS
+                            BEAT_SCALE at BEAT_PAUSE_MS + BEAT_UP_MS
+                        },
+                    ),
+            )
+            beat
         }
-    }
     Text(
         shout,
         style =
@@ -120,8 +130,8 @@ private fun Shout(
         modifier =
             Modifier
                 .graphicsLayer {
-                    scaleX = beat.value
-                    scaleY = beat.value
+                    scaleX = scale
+                    scaleY = scale
                 }.clearAndSetSemantics {},
     )
 }
@@ -131,7 +141,7 @@ private val BORDER = 3.dp
 private val SHADOW = 5.dp
 private const val PRESS_MS = 70
 private const val SHOUT_DROP = 5f
-private const val BEAT_PAUSE_MS = 1_400L
+private const val BEAT_PAUSE_MS = 1_400
 private const val BEAT_UP_MS = 110
 private const val BEAT_DOWN_MS = 220
 private const val BEAT_SCALE = 1.12f

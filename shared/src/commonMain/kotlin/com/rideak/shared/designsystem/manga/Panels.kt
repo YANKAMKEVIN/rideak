@@ -60,7 +60,7 @@ fun StatPanel(
             autoSize = TextAutoSize.StepBased(VALUE_MIN.sp, VALUE_MAX.sp, 1.sp),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            CapsText(label, color = ink, maxLines = 1)
+            CapsText(label, color = ink, fit = true, modifier = Modifier.weight(1f, fill = false))
             if (icon != null) Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(14.dp))
         }
     }

@@ -1,6 +1,11 @@
 package com.rideak.shared.feature.rides
 
-import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import com.rideak.shared.designsystem.manga.tone
+import com.rideak.shared.designsystem.manga.screentone
+import com.rideak.shared.designsystem.manga.Tag
+import com.rideak.shared.designsystem.manga.PageTitle
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -69,13 +71,7 @@ fun RidesScreen(
     val months by viewModel.months.collectAsStateWithLifecycle()
     var toDelete by remember { mutableStateOf<RideSummary?>(null) }
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = RideakTheme.spacing.m)) {
-        Text(
-            "Mes sorties",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = RideakTheme.colors.textPrimary,
-            modifier = Modifier.padding(vertical = RideakTheme.spacing.m).semantics { heading() },
-        )
+        PageTitle("Mes sorties", Modifier.padding(vertical = RideakTheme.spacing.m))
         val list = months
         when {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -98,7 +94,7 @@ fun RidesScreen(
             title = { Text("Supprimer cette sortie ?") },
             text = { Text("${formatRideTitle(ride.startedAtEpochMillis)} (${formatKilometers(ride.distanceMeters)} km), sa trace et ses spots seront supprimés de ce téléphone. Les zones qu'elle seule avait dévoilées retourneront dans le brouillard.") },
             confirmButton = {
-                TextButton(onClick = { viewModel.delete(ride); toDelete = null }) { Text("Supprimer", color = RideakTheme.colors.action) }
+                TextButton(onClick = { viewModel.delete(ride); toDelete = null }) { Text("Supprimer", fontWeight = FontWeight.ExtraBold) }
             },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Annuler") } },
         )
@@ -114,7 +110,7 @@ private fun MonthHeader(month: RideMonth) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(month.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.weight(1f))
-        Text("${formatKilometers(month.totalMeters)} km", style = MaterialTheme.typography.labelLarge, color = c.nature)
+        Tag("${formatKilometers(month.totalMeters)} km", fill = c.nature)
     }
 }
 
@@ -128,10 +124,10 @@ private fun EmptyRides(buttonLabel: String, onStartRide: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(96.dp).clip(RideakTheme.shapes.pill).background(Brush.linearGradient(listOf(c.exploration, c.nature))),
+            Modifier.size(96.dp).panel(c, fill = c.exploration, shadow = true).screentone(c.tone),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(RideakIcons.Bike, contentDescription = null, tint = Color.White, modifier = Modifier.size(56.dp))
+            Icon(RideakIcons.Bike, contentDescription = null, tint = c.onAccent, modifier = Modifier.size(56.dp))
         }
         Text(
             "Aucune sortie pour l'instant",
@@ -146,7 +142,7 @@ private fun EmptyRides(buttonLabel: String, onStartRide: () -> Unit) {
             color = c.textSecondary,
             textAlign = TextAlign.Center,
         )
-        AdventureButton(buttonLabel, onClick = onStartRide, icon = RideakIcons.Bike, minHeight = 64.dp)
+        AdventureButton(buttonLabel, onClick = onStartRide, icon = RideakIcons.Bike, minHeight = 64.dp, shout = "GO !")
     }
 }
 
@@ -156,8 +152,7 @@ private fun RideRow(item: RideListItem, onClick: () -> Unit, onLongClick: () -> 
     val ride = item.ride
     Row(
         Modifier.fillMaxWidth().heightIn(min = 72.dp)
-            .clip(RideakTheme.shapes.medium)
-            .background(c.surface)
+            .panel(c)
             .combinedClickable(onClickLabel = "Voir la sortie", onLongClickLabel = "Supprimer la sortie", onLongClick = onLongClick, onClick = onClick)
             .padding(RideakTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,
@@ -172,16 +167,14 @@ private fun RideRow(item: RideListItem, onClick: () -> Unit, onLongClick: () -> 
                 color = c.textSecondary,
             )
             if (item.revealedCells > 0) {
-                Text(
-                    "+${item.revealedCells} ${if (item.revealedCells == 1) "zone" else "zones"}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = c.onAccent,
-                    modifier = Modifier.padding(top = 4.dp).background(c.reward, RideakTheme.shapes.pill).padding(horizontal = 8.dp, vertical = 2.dp),
-                )
+                Tag("+${item.revealedCells} ${if (item.revealedCells == 1) "zone" else "zones"}", Modifier.padding(top = 4.dp))
             }
         }
-        Text("${formatKilometers(ride.distanceMeters)} km", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = c.nature)
+        Text(
+            "${formatKilometers(ride.distanceMeters)} km",
+            style = RideakTheme.typography.impact.copy(fontSize = 28.sp, lineHeight = 30.sp),
+            color = c.textPrimary,
+        )
     }
 }
 
@@ -189,7 +182,8 @@ private fun RideRow(item: RideListItem, onClick: () -> Unit, onLongClick: () -> 
 @Composable
 private fun TrackThumbnail(outline: List<GeoPoint>) {
     val c = RideakTheme.colors
-    Canvas(Modifier.size(52.dp).clip(RideakTheme.shapes.small).background(c.surfaceRaised)) {
+    // The ride's shape on a screentoned thumbnail panel.
+    Canvas(Modifier.size(52.dp).panel(c, border = 2.dp).screentone(c.tone)) {
         if (outline.size < 2) return@Canvas
         // Longitude degrees shrink with latitude: scale them so the shape is not stretched.
         val k = cos(outline.first().latitude * PI / 180)
