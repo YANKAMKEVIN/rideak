@@ -36,6 +36,13 @@ dependencies {
 
 subprojects {
     if (path in coveredModules) apply(plugin = "org.jetbrains.kotlinx.kover")
+    // A failing test prints its message and stack trace in the CI log, not only its name.
+    tasks.withType<AbstractTestTask>().configureEach {
+        testLogging {
+            events("failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+    }
 }
 
 kover {

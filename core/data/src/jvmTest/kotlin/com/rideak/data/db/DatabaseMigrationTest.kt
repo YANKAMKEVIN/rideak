@@ -112,8 +112,17 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun everyDatabaseVersionHasItsExportedSchema() {
-        val current = RideakDatabase::class.java.getAnnotation(androidx.room.Database::class.java).version
+    fun everyDatabaseVersionHasItsExportedSchema() = runTest {
+        // The version the current code migrates to, read back from the file it opened.
+        createDatabase(version = 1) {}
+        openCurrent().also { RoomRideRepository(it.rideDao()).unfinishedRide() }.close()
+        val connection = BundledSQLiteDriver().open(file.path)
+        val current = try {
+            connection.prepare("PRAGMA user_version").use { it.step(); it.getLong(0).toInt() }
+        } finally {
+            connection.close()
+        }
+
         val exported = schemas.listFiles().orEmpty().mapNotNull { it.nameWithoutExtension.toIntOrNull() }.sorted()
         assertEquals((1..current).toList(), exported, "bump the version only with its schema exported (Room exportSchema)")
         assertTrue(exported.all { schema(it)["version"]!!.jsonPrimitive.int == it })
