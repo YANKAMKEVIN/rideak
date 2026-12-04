@@ -22,8 +22,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
-      - name: Build, lint and test
-        run: ./gradlew :core:exploration:jvmTest :core:ride:jvmTest :core:data:jvmTest :tools:regionpack:jvmTest :androidApp:assembleDebug :androidApp:lintDebug --console=plain
+      - name: Static analysis (detekt)
+        run: ./gradlew detekt --console=plain
+      - name: Build, lint, test and check coverage
+        run: ./gradlew :core:exploration:jvmTest :core:ride:jvmTest :core:data:jvmTest :tools:regionpack:jvmTest koverVerify koverXmlReport :androidApp:assembleDebug :androidApp:lintDebug --console=plain
+      - name: Coverage summary
+        if: always()
+        run: ./gradlew koverLog --console=plain | grep -i "coverage" || true
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v4
@@ -32,10 +37,12 @@ jobs:
           path: |
             androidApp/build/reports/
             core/*/build/reports/
+            build/reports/
 
   ios:
-    # macOS minutes cost 10× on private repos: run on main and on demand only.
-    if: github.event_name != 'pull_request'
+    # Runs on every PR so the Compose UI tests (onboarding, full journey…) block a merge.
+    # The repository is public, so macOS minutes are free; if it ever goes private again,
+    # restore `if: github.event_name != 'pull_request'` (macOS minutes cost 10×).
     name: iOS tests (domain + Compose UI)
     runs-on: macos-latest
     timeout-minutes: 45
