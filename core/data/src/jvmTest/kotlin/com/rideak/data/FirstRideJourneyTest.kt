@@ -3,27 +3,33 @@ package com.rideak.data
 import androidx.room.Room
 import com.rideak.data.db.RideakDatabase
 import com.rideak.data.db.buildRideakDatabase
-import com.rideak.data.location.SimulatedLocationSource
+import com.rideak.data.location.LocationSource
 import com.rideak.data.recorder.RecorderState
 import com.rideak.data.recorder.RideRecorder
 import com.rideak.exploration.Badge
 import com.rideak.exploration.ExplorationHistory
+import com.rideak.exploration.GeoPoint
 import com.rideak.exploration.LiveDiscovery
 import com.rideak.exploration.PlayerStats
 import com.rideak.exploration.Progression
 import com.rideak.exploration.RegionPackCodec
 import com.rideak.exploration.RideExploration
+import com.rideak.exploration.TrackPoint
 import com.rideak.ride.RideStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,9 +56,34 @@ class FirstRideJourneyTest {
 
     private fun openDatabase(): RideakDatabase = Room.databaseBuilder<RideakDatabase>(file.path).buildRideakDatabase()
 
+    private val fixes = MutableSharedFlow<TrackPoint>()
+    private var travelledMeters = 0.0
+
+    /**
+     * The debug ride's loop (600 m around Cergy-Préfecture at 6 m/s, one fix per second), emitted
+     * from the test itself so each fix is recorded before the clock moves on, database writes included.
+     */
+    private suspend fun TestScope.ride(seconds: Int) {
+        val center = GeoPoint(49.0364, 2.0761)
+        repeat(seconds) {
+            val angle = travelledMeters / LOOP_RADIUS_METERS
+            fixes.emit(
+                TrackPoint(
+                    GeoPoint(
+                        center.latitude + LOOP_RADIUS_METERS * sin(angle) / 111_195.0,
+                        center.longitude + LOOP_RADIUS_METERS * cos(angle) / (111_195.0 * cos(center.latitude * PI / 180)),
+                    ),
+                    testScheduler.currentTime, horizontalAccuracyMeters = 5f, altitudeMeters = 40.0, speedMetersPerSecond = 6f,
+                ),
+            )
+            travelledMeters += 6.0
+            advanceTimeBy(1_000)
+        }
+    }
+
     private fun TestScope.recorder(repository: RideRepository, job: Job) = RideRecorder(
         repository = repository,
-        locationSource = { SimulatedLocationSource(clock = { testScheduler.currentTime }) },
+        locationSource = { LocationSource { fixes } },
         // Its own job, cancelled to simulate the process being killed.
         scope = CoroutineScope(backgroundScope.coroutineContext + job),
         clock = { testScheduler.currentTime },
@@ -70,17 +101,17 @@ class FirstRideJourneyTest {
         var recorder = recorder(repository, firstLaunch)
         val rideId = recorder.start()
         runCurrent()
-        advanceTimeBy(300_000)
+        ride(seconds = 300)
         recorder.pause()
         advanceTimeBy(120_000)
         recorder.resume()
         runCurrent()
-        advanceTimeBy(300_000)
+        ride(seconds = 300)
         assertNotNull(recorder.dropSpot())
         val liveWhileRiding = assertIs<RecorderState.Active>(recorder.state.value)
         val announced = live.update(listOf(liveWhileRiding.track))
         assertTrue(announced.revealedCells > 0, "riding reveals ground live")
-        advanceTimeBy(20_000)
+        ride(seconds = 20)
         firstLaunch.cancelAndJoin()
         database.close()
 
@@ -96,7 +127,7 @@ class FirstRideJourneyTest {
         assertTrue(recovered.recovered)
         recorder.resume()
         runCurrent()
-        advanceTimeBy(240_000)
+        ride(seconds = 240)
         assertEquals(rideId, recorder.stop())
         secondLaunch.cancelAndJoin()
 
@@ -106,8 +137,8 @@ class FirstRideJourneyTest {
         assertEquals(1, ride.spotCount)
         val track = repository.track(rideId)
         assertTrue(track.size >= 3, "two pauses (one by the rider, one by the crash): ${track.size} segments")
-        // 6 m/s for ~14 min of riding; the fixes buffered when the process died are lost.
-        assertTrue(ride.distanceMeters in 2_000.0..5_300.0, "distance ${ride.distanceMeters}")
+        // 6 m/s for 860 s of riding, less the fixes still buffered when the process died (at most 10).
+        assertTrue(ride.distanceMeters in 4_900.0..5_170.0, "distance ${ride.distanceMeters}")
 
         val exploration = RideExploration.of(track, cergy.places)
         val history = ExplorationHistory(listOf(exploration))
@@ -127,5 +158,9 @@ class FirstRideJourneyTest {
         assertTrue(Progression.xp(stats) > 0)
         assertEquals(listOf(ride), repository.observeFinishedRides().first())
         database.close()
+    }
+
+    private companion object {
+        const val LOOP_RADIUS_METERS = 600.0
     }
 }
