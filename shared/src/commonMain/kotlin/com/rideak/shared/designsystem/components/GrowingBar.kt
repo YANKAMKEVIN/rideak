@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.rideak.shared.designsystem.RideakTheme
+import com.rideak.shared.designsystem.manga.panel
 
 /**
  * Progress bar that fills from the value it last showed to [fraction] in 800 ms (from empty the
@@ -49,14 +51,22 @@ fun GrowingBar(fraction: Float, color: Color, stage: Int, modifier: Modifier = M
         lastFraction = target
         lastStage = stage
     }
+    // A square ink-framed gauge; the fill sits inside the frame.
     Box(
-        modifier.fillMaxWidth().height(8.dp)
-            .graphicsLayer { scaleY = 1f + 0.5f * flash.value }
-            .background(colors.surfaceRaised, RideakTheme.shapes.pill),
+        modifier
+            .fillMaxWidth()
+            .height(BAR_HEIGHT)
+            .graphicsLayer { scaleY = 1f + FLASH_GROWTH * flash.value }
+            .panel(colors, fill = colors.surfaceSunken, border = FRAME)
+            .padding(FRAME),
     ) {
-        Box(Modifier.fillMaxWidth(fill.value).fillMaxHeight().background(color, RideakTheme.shapes.pill))
+        Box(Modifier.fillMaxWidth(fill.value).fillMaxHeight().background(color))
         if (flash.value > 0f) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight().background(colors.reward.copy(alpha = flash.value), RideakTheme.shapes.pill))
+            Box(Modifier.fillMaxWidth().fillMaxHeight().background(colors.reward.copy(alpha = flash.value)))
         }
     }
 }
+
+private val BAR_HEIGHT = 14.dp
+private val FRAME = 2.dp
+private const val FLASH_GROWTH = 0.3f

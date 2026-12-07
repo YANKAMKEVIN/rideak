@@ -1,5 +1,10 @@
 package com.rideak.shared.feature.onboarding
 
+import androidx.compose.ui.draw.clipToBounds
+import com.rideak.shared.designsystem.manga.tone
+import com.rideak.shared.designsystem.manga.screentone
+import com.rideak.shared.designsystem.manga.speedLines
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,10 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -82,7 +84,7 @@ fun OnboardingScreen(onStartRide: () -> Unit, onSkip: () -> Unit) {
     val scope = rememberCoroutineScope()
     val colors = RideakTheme.colors
     val last = pager.currentPage == panes.lastIndex
-    Column(Modifier.fillMaxSize().background(colors.night)) {
+    Column(Modifier.fillMaxSize().background(colors.background)) {
         HorizontalPager(pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page -> PaneContent(panes[page]) }
         Column(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(RideakTheme.spacing.m),
@@ -94,6 +96,7 @@ fun OnboardingScreen(onStartRide: () -> Unit, onSkip: () -> Unit) {
                 text = if (last) "PARTIR\nÀ L'AVENTURE" else "SUIVANT",
                 icon = if (last) RideakIcons.Bike else null,
                 minHeight = 64.dp,
+                shout = if (last) "GO !" else null,
                 onClick = { if (last) onStartRide() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
             )
             TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = RideakTheme.spacing.touchTarget)) {
@@ -107,23 +110,30 @@ fun OnboardingScreen(onStartRide: () -> Unit, onSkip: () -> Unit) {
 private fun PaneContent(pane: Pane) {
     val colors = RideakTheme.colors
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The illustration is the page's big opening panel, under the status bar, with speed lines.
+        Box(
+            Modifier.weight(1f).fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(start = RideakTheme.spacing.m, end = RideakTheme.spacing.m, top = RideakTheme.spacing.s)
+                .panel(colors, shadow = true)
+                .padding(RideakTheme.spacing.panelBorder),
+        ) {
             if (pane.image != null) {
                 Image(
                     painterResource(pane.image),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     alignment = BiasAlignment(horizontalBias = 0f, verticalBias = 0.3f),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().clipToBounds().speedLines(colors.mangaWhite.copy(alpha = SPEED_ALPHA), focusY = 0.55f),
                 )
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to colors.night)))
             } else if (pane.icon != null) {
                 Box(
-                    Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.statusBars).size(168.dp)
-                        .clip(RideakTheme.shapes.pill).background(Brush.linearGradient(listOf(colors.exploration, colors.nature))),
+                    Modifier.fillMaxSize().screentone(colors.tone),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(pane.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(96.dp))
+                    Box(Modifier.size(168.dp).panel(colors, fill = colors.exploration, shadow = true), contentAlignment = Alignment.Center) {
+                        Icon(pane.icon, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(96.dp))
+                    }
                 }
             }
         }
@@ -133,8 +143,9 @@ private fun PaneContent(pane: Pane) {
         ) {
             Text(
                 pane.title,
-                style = RideakTheme.typography.impact.copy(fontSize = 38.sp, lineHeight = 40.sp, shadow = Shadow(Color.Black, Offset(3f, 4f), 6f)),
-                color = colors.mangaWhite,
+                // Ink lettering with a hard yellow shadow.
+                style = RideakTheme.typography.impact.copy(fontSize = 38.sp, lineHeight = 40.sp, shadow = Shadow(colors.reward, Offset(4f, 4f), 0f)),
+                color = colors.textPrimary,
                 modifier = Modifier.semantics { heading() },
             )
             Text(pane.body, style = MaterialTheme.typography.bodyLarge, color = colors.textSecondary)
@@ -152,9 +163,10 @@ private fun PageDots(current: Int, count: Int) {
         repeat(count) { index ->
             Box(
                 Modifier.size(width = if (index == current) 24.dp else 8.dp, height = 8.dp)
-                    .clip(RideakTheme.shapes.pill)
-                    .background(if (index == current) colors.reward else colors.lightSurface.copy(alpha = 0.4f)),
+                    .panel(colors, fill = if (index == current) colors.reward else colors.surfaceSunken, border = 1.5.dp),
             )
         }
     }
 }
+
+private const val SPEED_ALPHA = 0.45f

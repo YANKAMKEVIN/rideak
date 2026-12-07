@@ -1,12 +1,16 @@
 package com.rideak.shared.feature.progress
 
+import com.rideak.shared.designsystem.manga.tilted
+import com.rideak.shared.designsystem.manga.tone
+import com.rideak.shared.designsystem.manga.screentone
+import com.rideak.shared.designsystem.manga.Tag
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shadow
@@ -65,8 +67,7 @@ fun LevelCard(level: Level, modifier: Modifier = Modifier) {
     val fraction = level.fractionToNext.coerceIn(0f, 1f)
     Column(
         modifier.fillMaxWidth()
-            .background(c.surface, RideakTheme.shapes.medium)
-            .border(1.dp, c.reward.copy(alpha = 0.4f), RideakTheme.shapes.medium)
+            .panel(c, shadow = true)
             .padding(RideakTheme.spacing.m)
             .clearAndSetSemantics {
                 contentDescription = "Niveau ${level.number}, ${level.title}, ${level.xp} XP, prochain niveau à ${level.nextLevelXp} XP"
@@ -75,14 +76,14 @@ fun LevelCard(level: Level, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(56.dp).background(c.reward, RideakTheme.shapes.pill), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).panel(c, fill = c.reward), contentAlignment = Alignment.Center) {
                 Text("${level.number}", style = RideakTheme.typography.impact.copy(fontSize = 30.sp), color = c.onAccent)
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     level.title.uppercase(),
-                    style = RideakTheme.typography.impact.copy(fontSize = 26.sp, shadow = Shadow(Color.Black, Offset(2f, 3f), 4f)),
-                    color = c.reward,
+                    style = RideakTheme.typography.impact.copy(fontSize = 26.sp, shadow = Shadow(c.reward, Offset(3f, 3f), 0f)),
+                    color = c.textPrimary,
                 )
                 Text("Niveau ${level.number} · ${level.xp} XP", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
             }
@@ -105,7 +106,7 @@ fun BadgeGrid(stats: PlayerStats, modifier: Modifier = Modifier, unlockedAt: Map
         val unlocked = Badge.entries.count { it.unlocked(stats) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Mes badges", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
-            Text("$unlocked / ${Badge.entries.size}", style = MaterialTheme.typography.labelLarge, color = c.reward)
+            Tag("$unlocked / ${Badge.entries.size}")
         }
         Badge.entries.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s)) {
@@ -126,8 +127,7 @@ private fun BadgeDetail(badge: Badge, stats: PlayerStats, unlockedAt: Long?, onD
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth()
-                .background(c.surface, RideakTheme.shapes.large)
-                .border(1.dp, (if (unlocked) c.reward else c.lightSurface).copy(alpha = 0.5f), RideakTheme.shapes.large)
+                .panel(c, shadow = true)
                 .padding(RideakTheme.spacing.l),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(RideakTheme.spacing.s),
@@ -140,27 +140,25 @@ private fun BadgeDetail(badge: Badge, stats: PlayerStats, unlockedAt: Long?, onD
             )
             Text(
                 badge.title.uppercase(),
-                style = RideakTheme.typography.impact.copy(fontSize = 32.sp, shadow = Shadow(Color.Black, Offset(2f, 3f), 4f)),
-                color = if (unlocked) c.reward else c.textPrimary,
+                style = RideakTheme.typography.impact.copy(fontSize = 32.sp, shadow = if (unlocked) Shadow(c.reward, Offset(4f, 4f), 0f) else null),
+                color = c.textPrimary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
             Text(badge.description, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, textAlign = TextAlign.Center)
             Box(
-                Modifier.fillMaxWidth().height(8.dp).background(c.surfaceRaised, RideakTheme.shapes.pill)
+                Modifier.fillMaxWidth().height(14.dp).panel(c, fill = c.surfaceSunken, border = 2.dp).padding(2.dp)
                     .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
             ) {
-                Box(Modifier.fillMaxWidth(fraction).height(8.dp).background(if (unlocked) c.nature else c.reward, RideakTheme.shapes.pill))
+                Box(Modifier.fillMaxWidth(fraction).height(10.dp).background(if (unlocked) c.nature else c.reward))
             }
-            Text(
+            val status =
                 when {
                     unlocked && unlockedAt != null -> "Débloqué le ${formatDay(unlockedAt)}"
                     unlocked -> "Débloqué"
                     else -> "$progress / ${badge.goal}"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = if (unlocked) c.nature else c.textSecondary,
-            )
+                }
+            if (unlocked) Tag(status, fill = c.nature) else Text(status, style = MaterialTheme.typography.labelLarge, color = c.textSecondary)
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = RideakTheme.spacing.touchTarget)) {
                 Text("Fermer", style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
             }
@@ -176,7 +174,8 @@ private fun BadgeTile(badge: Badge, stats: PlayerStats, modifier: Modifier, onCl
     val unlocked = badge.unlocked(stats)
     val progress = badge.progress(stats)
     Column(
-        modifier.clip(RideakTheme.shapes.medium).background(c.surface)
+        modifier.panel(c)
+            .then(if (unlocked) Modifier else Modifier.screentone(c.tone))
             .clickable(onClickLabel = "Voir le badge", onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 6.dp)
             .clearAndSetSemantics {
@@ -193,11 +192,11 @@ private fun BadgeTile(badge: Badge, stats: PlayerStats, modifier: Modifier, onCl
             modifier = Modifier.size(72.dp).alpha(if (unlocked) 1f else 0.45f),
         )
         Text(badge.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (unlocked) c.textPrimary else c.textSecondary, textAlign = TextAlign.Center, maxLines = 1)
-        Text(
-            if (unlocked) "Débloqué" else "$progress / ${badge.goal}",
-            style = MaterialTheme.typography.labelSmall,
-            color = if (unlocked) c.nature else c.textSecondary,
-        )
+        if (unlocked) {
+            Tag("Débloqué", fill = c.nature)
+        } else {
+            Text("$progress / ${badge.goal}", style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+        }
     }
 }
 
@@ -221,9 +220,15 @@ fun RideRewards(xp: Int, badges: List<Badge>, modifier: Modifier = Modifier, cel
         if (xp > 0) {
             Text(
                 "+${shownXp.value.roundToInt()} XP",
-                style = RideakTheme.typography.impact.copy(fontSize = 26.sp, shadow = Shadow(Color.Black, Offset(2f, 3f), 4f)),
-                color = c.reward,
-                modifier = Modifier.semantics { contentDescription = "+$xp XP" },
+                style = RideakTheme.typography.impact.copy(fontSize = 26.sp, lineHeight = 30.sp),
+                color = c.onAccent,
+                // A yellow cartouche, tilted: ink on yellow, 12.9:1.
+                modifier =
+                    Modifier
+                        .tilted(-2f)
+                        .panel(c, fill = c.reward, shadow = true)
+                        .padding(horizontal = 12.dp, vertical = 2.dp)
+                        .semantics { contentDescription = "+$xp XP" },
             )
         }
         badges.forEach { badge ->
@@ -233,8 +238,8 @@ fun RideRewards(xp: Int, badges: List<Badge>, modifier: Modifier = Modifier, cel
                         scaleX = bounce.value
                         scaleY = bounce.value
                     }
-                    .background(lerp(c.surface, c.reward.copy(alpha = 0.5f), flash.value), RideakTheme.shapes.medium)
-                    .border((1 + 2 * flash.value).dp, c.reward.copy(alpha = 0.6f + 0.4f * flash.value), RideakTheme.shapes.medium)
+                    // The panel flashes from flat yellow back to paper.
+                    .panel(c, fill = lerp(c.surface, c.reward, 0.35f + 0.65f * flash.value), shadow = true)
                     .padding(RideakTheme.spacing.s)
                     .clearAndSetSemantics { contentDescription = "Badge débloqué : ${badge.title}" },
                 verticalAlignment = Alignment.CenterVertically,
@@ -244,10 +249,10 @@ fun RideRewards(xp: Int, badges: List<Badge>, modifier: Modifier = Modifier, cel
                 Column {
                     Text(
                         "BADGE DÉBLOQUÉ !",
-                        style = RideakTheme.typography.impact.copy(fontSize = 22.sp, shadow = Shadow(Color.Black, Offset(2f, 3f), 4f)),
-                        color = c.reward,
+                        style = RideakTheme.typography.impact.copy(fontSize = 22.sp),
+                        color = c.onAccent,
                     )
-                    Text(badge.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
+                    Text(badge.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.onAccent)
                 }
             }
         }

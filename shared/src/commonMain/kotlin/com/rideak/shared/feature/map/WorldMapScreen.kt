@@ -1,8 +1,10 @@
 package com.rideak.shared.feature.map
 
+import com.rideak.shared.designsystem.manga.inkOn
+import com.rideak.shared.designsystem.manga.PageTitle
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,9 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,7 +42,6 @@ import com.rideak.exploration.PlaceCategory
 import com.rideak.exploration.anchor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -119,19 +117,17 @@ fun WorldMapScreen(viewModel: MapViewModel = koinViewModel()) {
         viewModel.reveal(place)
     }
     val colors = RideakTheme.colors
-    Column(Modifier.fillMaxSize().background(colors.night).windowInsetsPadding(WindowInsets.statusBars)) {
+    Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Ma carte",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() },
-            )
+            Box(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) { PageTitle("Ma carte") }
             if (state.hasPrivacyZones) ShareModeToggle(state.shareMode, viewModel::setShareMode)
         }
         Tabs(selected = tab, onSelect = { tab = it })
-        Box(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) {
+        // The map is framed as one big panel of the page; inside the frame it is untouched.
+        Box(
+            Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                .panel(colors, shadow = true).padding(RideakTheme.spacing.panelBorder),
+        ) {
             if (state.loading) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             } else {
@@ -141,8 +137,7 @@ fun WorldMapScreen(viewModel: MapViewModel = koinViewModel()) {
                     TerritoryCard(
                         state.exploredCells,
                         territory = state.territory,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp)
-                            .background(colors.night.copy(alpha = 0.6f), RideakTheme.shapes.medium),
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
                     )
                 }
             }
@@ -158,10 +153,11 @@ private fun EmptyFilterHint(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
-        color = colors.textPrimary,
+        color = colors.onAccent,
         textAlign = TextAlign.Center,
         modifier = modifier
-            .background(colors.night.copy(alpha = 0.8f), RideakTheme.shapes.medium)
+            // A narration cartouche over the map: ink on yellow.
+            .panel(colors, fill = colors.reward, shadow = true)
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -174,17 +170,15 @@ private fun Tabs(selected: Int, onSelect: (Int) -> Unit) {
         MapTab.entries.forEachIndexed { index, tab ->
             val isSelected = index == selected
             Box(
-                Modifier.weight(1f).heightIn(min = 44.dp)
-                    .clip(RideakTheme.shapes.medium)
-                    .background(if (isSelected) colors.exploration else colors.surface)
-                    .border(1.dp, if (isSelected) colors.exploration else colors.lightSurface.copy(alpha = 0.25f), RideakTheme.shapes.medium)
+                Modifier.weight(1f).heightIn(min = 48.dp)
+                    .panel(colors, fill = if (isSelected) colors.exploration else colors.surface, shadow = isSelected)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     tab.label,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
                     // Night on blue (5.5:1) rather than white on blue (3.35:1): small text must pass AA.
                     color = if (isSelected) colors.onAccent else colors.textPrimary,
                     textAlign = TextAlign.Center,
@@ -297,8 +291,7 @@ private fun CategoryCarousel(state: WorldMapUiState, onSelect: (MapFilter) -> Un
             val selected = state.filter == card.filter
             Column(
                 Modifier.width(76.dp)
-                    .clip(RideakTheme.shapes.medium)
-                    .border(if (selected) 2.dp else 0.dp, if (selected) colors.reward else Color.Transparent, RideakTheme.shapes.medium)
+                    .panel(colors, shadow = selected)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(card.filter) })
                     .clearAndSetSemantics {
                         contentDescription = "${card.label} : $count"
@@ -306,16 +299,24 @@ private fun CategoryCarousel(state: WorldMapUiState, onSelect: (MapFilter) -> Un
                         role = Role.Tab
                     },
             ) {
-                Box(Modifier.height(78.dp).fillMaxWidth()) {
+                Box(Modifier.height(78.dp).fillMaxWidth().padding(RideakTheme.spacing.panelBorder)) {
                     Image(painterResource(card.image), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to colors.night)))
                 }
+                // Selected: a yellow ink-framed caption AND the Tab's selected state, not colour alone.
                 Column(
-                    Modifier.fillMaxWidth().background(colors.night).padding(vertical = 6.dp),
+                    Modifier.fillMaxWidth()
+                        .panel(colors, fill = if (selected) colors.reward else colors.surface)
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(card.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (selected) colors.reward else colors.textPrimary, maxLines = 1)
-                    Text(count, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary, maxLines = 1)
+                    Text(
+                        card.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.inkOn(if (selected) colors.reward else colors.surface),
+                        maxLines = 1,
+                    )
+                    Text(count, style = MaterialTheme.typography.labelSmall, color = if (selected) colors.onAccent else colors.textSecondary, maxLines = 1)
                 }
             }
         }
@@ -327,9 +328,8 @@ private fun CategoryCarousel(state: WorldMapUiState, onSelect: (MapFilter) -> Un
 private fun ShareModeToggle(enabled: Boolean, onChange: (Boolean) -> Unit) {
     val colors = RideakTheme.colors
     Row(
-        Modifier.heightIn(min = 44.dp)
-            .clip(RideakTheme.shapes.pill)
-            .background(if (enabled) colors.reward else colors.surface)
+        Modifier.heightIn(min = 48.dp)
+            .panel(colors, fill = if (enabled) colors.reward else colors.surface)
             .toggleable(enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

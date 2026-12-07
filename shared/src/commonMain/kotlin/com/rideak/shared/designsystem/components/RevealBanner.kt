@@ -1,7 +1,6 @@
 package com.rideak.shared.designsystem.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.rideak.shared.designsystem.manga.panel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,7 +33,7 @@ import com.rideak.shared.designsystem.icons.RideakIcons
 fun RevealBanner(revealed: Int, traversed: Int, modifier: Modifier = Modifier) {
     if (traversed == 0) return
     val colors = RideakTheme.colors
-    val accent = if (revealed > 0) colors.reward else colors.lightSurface
+    val accent = if (revealed > 0) colors.reward else colors.surfaceSunken
     val headline = when (revealed) {
         0 -> "Terrain connu"
         1 -> "+1 zone dévoilée !"
@@ -46,25 +44,30 @@ fun RevealBanner(revealed: Int, traversed: Int, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.surface, RideakTheme.shapes.medium)
-            .border(1.dp, accent.copy(alpha = 0.5f), RideakTheme.shapes.medium)
+            .panel(colors, shadow = revealed > 0)
             .padding(horizontal = RideakTheme.spacing.m, vertical = 14.dp)
             .clearAndSetSemantics { contentDescription = "$headline $detail" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(44.dp).background(accent.copy(alpha = 0.15f), RideakTheme.shapes.pill),
+            Modifier.size(44.dp).panel(colors, fill = accent, border = 2.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(RideakIcons.Leaf, contentDescription = null, tint = accent, modifier = Modifier.size(28.dp))
+            Icon(
+                RideakIcons.Leaf,
+                contentDescription = null,
+                tint = if (revealed > 0) colors.onAccent else colors.textSecondary,
+                modifier = Modifier.size(28.dp),
+            )
         }
         Column(Modifier.weight(1f)) {
             if (revealed > 0) {
                 Text(
                     headline.uppercase(),
-                    style = RideakTheme.typography.impact.copy(fontSize = 28.sp, shadow = Shadow(Color.Black, Offset(2f, 3f), 4f)),
-                    color = accent,
+                    // Ink lettering, hard yellow shadow: the palette colour is never the text itself on paper.
+                    style = RideakTheme.typography.impact.copy(fontSize = 28.sp, shadow = Shadow(colors.reward, Offset(4f, 4f), 0f)),
+                    color = colors.textPrimary,
                 )
             } else {
                 Text(headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.textPrimary)
